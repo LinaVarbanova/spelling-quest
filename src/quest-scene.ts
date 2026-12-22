@@ -163,7 +163,7 @@ export function createQuestScene(
     return item;
   };
   const renderer = new THREE.WebGLRenderer({
-    alpha: false,
+    alpha: true,
     antialias: true,
     powerPreference: "low-power",
   });
@@ -172,14 +172,14 @@ export function createQuestScene(
     Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 1.75),
   );
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor("#17172e");
+  renderer.setClearColor(0, 0);
   renderer.shadowMap.enabled = false;
   renderer.domElement.setAttribute("aria-hidden", "true");
   container.appendChild(renderer.domElement);
   let detach: (() => void) | undefined;
   try {
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#17172e");
+
     scene.fog = new THREE.FogExp2("#29233f", 0.03);
     const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 400),
       hemi = new THREE.HemisphereLight("#e3dcff", "#554367", 2.6),
@@ -295,6 +295,42 @@ export function createQuestScene(
         -1.95,
       );
       rock.rotation.x = Math.PI;
+      // A landing circle and hanging quartz mark each end of the letter bridge.
+      const lightStone = mat(realmColors[world], true);
+      const rim = add(
+        g,
+        new THREE.RingGeometry(0.74, 0.79, 12),
+        lightStone,
+        0,
+        0.26,
+      );
+      rim.rotation.x = -Math.PI / 2;
+      for (let j = 0; j < 9; j += 3) {
+        const a = (j * 2 * Math.PI) / 9;
+        const x = Math.sin(a),
+          z = Math.cos(a);
+        const length = 0.28 + 0.38 * (1 + Math.sin(j * 4 + i));
+        const shard = add(
+          g,
+          new THREE.OctahedronGeometry(0.2),
+          lightStone,
+          1.87 * x,
+          -0.29 - length * 0.35,
+          1.87 * z,
+        );
+        shard.scale.y = length * 3;
+        {
+          const inlay = add(
+            g,
+            new THREE.OctahedronGeometry(0.085),
+            lightStone,
+            x * 2.22,
+            0,
+            z * 2.22,
+          );
+          inlay.scale.y = 1.8;
+        }
+      }
       if (i < count) {
         propPositions(opts.seed, i).forEach(({ x, z }, index) => {
           const prop = new THREE.Group();

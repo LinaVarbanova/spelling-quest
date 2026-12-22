@@ -7,7 +7,7 @@ test("complete a quest, persist XP, unlock trail and reload offline", async ({
   page,
   context,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await expect(
     page.getByRole("button", { name: "Continue your journey" }),
   ).toBeEnabled();
@@ -30,6 +30,8 @@ test("complete a quest, persist XP, unlock trail and reload offline", async ({
   await expect(
     page.getByRole("heading", { name: "Another path shines brighter." }),
   ).toBeVisible();
+  await expect(page.locator(".haul")).toContainText("+250 XP");
+  await expect(page.locator(".haul")).toContainText("+4 tokens");
   await page.reload();
   await expect(page.locator(".xp")).toContainText("250 XP");
   await page.getByRole("button", { name: "Quest 2", exact: true }).click();
@@ -48,7 +50,7 @@ test("all words searchable; tablet layout fits; unsupported speech is explicit",
   page,
 }) => {
   await page.setViewportSize({ width: 800, height: 1280 });
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Word Vault", exact: true }).click();
   await expect(page.locator(".word-card")).toHaveCount(250);
   await page
@@ -112,7 +114,7 @@ test("spoken candidate must be confirmed; recognition errors do not score", asyn
       value: FakeRecognition,
     });
   }, learningWords[0].word.split("").join(" "));
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Continue your journey" }).click();
   await page
     .getByRole("button", { name: "Listen & Spell Aloud", exact: true })
@@ -156,7 +158,7 @@ test("mistakes consume lives; microphone denial never scores", async ({
     }
     Object.defineProperty(window, "SpeechRecognition", { value: Denied });
   });
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Continue your journey" }).click();
   await page
     .getByRole("button", { name: "Listen & Spell Aloud", exact: true })
@@ -176,7 +178,7 @@ test("mistakes consume lives; microphone denial never scores", async ({
 test("spoken spelling defaults to browser service without consent checkboxes", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Continue your journey" }).click();
   await page
     .getByRole("button", { name: "Listen & Spell Aloud", exact: true })
@@ -197,7 +199,7 @@ test("map fits landscape and phone screens", async ({ page }) => {
     [360, 800],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.goto("/");
+    await page.goto("./");
     await expect(
       page.getByRole("heading", { name: "Small words. Extraordinary worlds." }),
     ).toBeVisible();
@@ -216,7 +218,7 @@ test("map fits landscape and phone screens", async ({ page }) => {
 test("import, boss retry, relic reward and export are playable", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Adventurer", exact: true }).click();
   await expect(page.locator("input[type=file]")).toBeEnabled();
   const backup = {
@@ -315,7 +317,7 @@ test("paused spelling resumes after a browser session ends and Stop collects the
       },
     });
   });
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Word Vault", exact: true }).click();
   await page.getByLabel("Search official words").fill("accident");
   await page.getByRole("button", { name: "Practise", exact: true }).click();
@@ -369,7 +371,7 @@ test("3D playground selection is keyboard accessible and respects reduced motion
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("./");
   await expect(
     page.getByRole("region", { name: "Interactive world playground" }),
   ).toBeVisible();
@@ -416,7 +418,7 @@ test("WebGL unavailable still provides world previews and a playable quest", asy
       },
     });
   });
-  await page.goto("/");
+  await page.goto("./");
   await expect(
     page.getByText(
       "3D view unavailable. Explore with the world buttons below.",
@@ -433,7 +435,7 @@ test("WebGL unavailable still provides world previews and a playable quest", asy
 test("vault defaults to complexity and offers alphabetical reference order", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Word Vault", exact: true }).click();
   await expect(page.getByLabel("Word ordering")).toHaveValue("complexity");
   await expect(page.locator(".word-card h3").first()).toHaveText(
@@ -489,7 +491,7 @@ test("repeated Chrome transcript prefixes collapse without changing the intended
       value: RollingRecognition,
     });
   });
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Word Vault", exact: true }).click();
   await page.getByLabel("Search official words").fill("canary");
   await page.getByRole("button", { name: "Practise", exact: true }).click();
@@ -520,4 +522,66 @@ test("repeated Chrome transcript prefixes collapse without changing the intended
     .getByRole("button", { name: "Confirm letters & cast spell" })
     .click();
   await expect(page.locator(".feedback")).toContainText("+20 XP");
+});
+test("phone spelling controls fit and practice reports the actual reward", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Word Vault" }).click();
+  await page
+    .getByRole("button", { name: "Practise", exact: true })
+    .first()
+    .click();
+  await expect(page.locator(".quest-stage")).toBeVisible();
+  await expect(page.locator("#spelling")).toBeInViewport({ ratio: 1 });
+  await page.locator("#spelling").fill(learningWords[0].word);
+  await page.getByRole("button", { name: "Cast spell" }).click();
+  await page.getByRole("button", { name: "See your journey" }).click();
+  await expect(page.locator(".haul")).toContainText("+20 XP");
+  await expect(page.locator(".haul")).toContainText("+0 tokens");
+  await expect(page.locator(".reward")).not.toContainText("50 XP");
+});
+test("release path keeps gameplay assets offline and the private report out of the game", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  const requests: string[] = [];
+  page.on("request", (r) => requests.push(r.url()));
+  await page.goto("./");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await page.reload();
+  const base = baseURL!;
+  expect(
+    await page.evaluate(
+      async () => (await navigator.serviceWorker.ready).scope,
+    ),
+  ).toBe(base);
+  await expect(page.locator(".hero .scenery")).toHaveCSS(
+    "background-image",
+    /fairy-realms\.webp/,
+  );
+  expect(
+    await page.evaluate(async () =>
+      Promise.all(
+        ["worlds/fairy-realms.webp", "market.svg", "manifest.webmanifest"].map(
+          async (path) => (await fetch(path)).ok,
+        ),
+      ),
+    ),
+  ).toEqual([true, true, true]);
+  await page.getByRole("button", { name: "Audio settings" }).click();
+  await expect(
+    page.getByLabel("Share play statistics", { exact: false }),
+  ).toHaveCount(0);
+  expect(
+    requests.filter((url) => url.startsWith("http") && !url.startsWith(base)),
+  ).toEqual([]);
 });

@@ -7,120 +7,12 @@ header nav {
   min-height: 32px;
   color: #ffe3a0;
 }
-.shop-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-.token-wallet {
-  border: 1px solid #ecd09c70;
-  background: linear-gradient(135deg, #655069, #30354d);
-  border-radius: 18px;
-  padding: 15px 22px;
-  color: #ffe6b0;
-  white-space: nowrap;
-  box-shadow: 0 5px 0 #111526;
-}
-.token-wallet span {
-  font-size: 24px;
-  vertical-align: middle;
-}
-.shop-layout {
-  display: grid;
-  grid-template-columns: minmax(230px, 0.7fr) minmax(0, 1.6fr);
-  gap: 28px;
-  margin-top: 28px;
-}
-.wardrobe {
-  align-self: start;
-  position: sticky;
-  top: 20px;
-  text-align: center;
-  padding: 18px;
-  border: 1px solid #b1a2d440;
-  border-radius: 25px;
-  background: radial-gradient(ellipse at 50% 20%, #53496e, #202339 75%);
-}
-.character-portrait {
-  display: block;
-  width: 100%;
-  max-width: 300px;
-  margin: auto;
-}
-.wardrobe h2 {
-  font-size: 22px;
-}
-.wardrobe p {
-  line-height: 1.6;
-}
-.shop-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-.shop-tabs [aria-pressed="true"] {
-  background: #9cd8cc;
-  color: #172635;
-}
-.shop-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-.shop-card {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 18px;
-  border: 1px solid #aba1c644;
-  border-radius: 22px;
-  background: linear-gradient(145deg, #35364e, #22253d);
-  box-shadow: 0 6px 0 #11152655;
-}
-.shop-card.is-equipped {
-  border-color: #a0e2cb;
-}
-.shop-card h3 {
-  margin: 10px 0 0;
-  font-size: 19px;
-}
-.shop-card p {
-  font-size: 14px;
-  line-height: 1.6;
-  flex: 1;
-}
-.shop-card small {
-  margin-top: 10px;
-  color: #c9c5dd;
-}
-.shop-card > button {
-  width: 100%;
-  white-space: normal;
-}
-.shop-card .item-preview {
-  border: 0;
-  background: radial-gradient(ellipse, #5a4f7233, transparent);
-  padding: 0;
-  box-shadow: none;
-  border-radius: 15px;
-}
-.item-preview .character-portrait {
-  max-height: 180px;
-}
-.shop-price {
-  font-size: 13px;
-  color: #ffe3a0;
-  margin: 10px 0;
-}
 .profile-look {
   display: flex;
   align-items: center;
   gap: 25px;
   background: #9480b513;
-  border: 1px solid #c2b8db30;
+  border: 0;
   border-radius: 24px;
   margin-bottom: 25px;
   padding: 15px;
@@ -135,32 +27,6 @@ header nav {
 @keyframes pet-float {
   50% {
     translate: 0 -5px;
-  }
-}
-@media (max-width: 800px) {
-  .shop-layout {
-    grid-template-columns: 1fr;
-  }
-  .wardrobe {
-    position: static;
-  }
-  .wardrobe .character-portrait {
-    max-height: 240px;
-  }
-  .shop-grid {
-    gap: 12px;
-  }
-  .shop-card {
-    padding: 14px;
-  }
-}
-@media (max-width: 420px) {
-  .shop-grid {
-    grid-template-columns: 1fr;
-  }
-  .profile-look {
-    flex-direction: column;
-    text-align: center;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -179,7 +45,7 @@ header nav {
   color: #d7f1e8;
   font-size: 12px;
   background: #202238cc;
-  border: 1px solid #a9cabc50;
+  border: 0;
   padding: 5px 9px;
   border-radius: 10px;
 }
@@ -198,4 +64,337 @@ header nav {
 .fallback-outfit p {
   font-size: 13px;
   line-height: 1.5;
+}
+.character-portrait {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: auto;
+}
+.panel.shop {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  margin-top: 8px;
+}
+.shop-heading,
+.market-goal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.shop-heading {
+  padding: 20px 30px;
+  border: 0;
+  border-radius: 22px;
+}
+.shop-heading h1 {
+  font: 650 clamp(34px, 4vw, 54px)/1.1 var(--ui);
+  color: #fff4db;
+  margin: 4px 0;
+}
+.shop-heading .eyebrow {
+  margin: 0;
+  color: #ffdd99;
+}
+.token-wallet {
+  display: grid;
+  gap: 7px;
+  color: #fff0ce;
+  background: #130f26bd;
+  border: 0;
+  border-radius: 14px;
+  padding: 14px 20px;
+  min-width: 215px;
+}
+.token-wallet strong {
+  font: bold 22px var(--ui);
+  color: #ffdc94;
+}
+.market-goal {
+  background: #33294a;
+  padding: 8px 18px;
+  border-radius: 15px;
+  margin-bottom: 12px;
+  color: #ffe1a3;
+}
+.market-goal progress {
+  flex: 1;
+  min-width: 60px;
+  width: 0;
+}
+.market-goal button {
+  min-height: 36px;
+  padding: 5px 12px;
+}
+progress {
+  accent-color: #ffcd77;
+  height: 9px;
+  width: 100%;
+  border: 0;
+}
+.shop-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 27%) minmax(0, 1fr);
+  gap: 22px;
+  margin-top: 22px;
+}
+.wardrobe,
+.shop-card {
+  border: 0;
+  background: #1c192e;
+  border-radius: 20px;
+  text-align: center;
+  overflow: hidden;
+}
+.wardrobe {
+  position: sticky;
+  top: 14px;
+  align-self: start;
+  padding-bottom: 18px;
+}
+.fitting svg {
+  filter: drop-shadow(0 6px 6px #100e26aa);
+}
+.wardrobe h2,
+.shop-card h3 {
+  margin: 0;
+  color: #fff1d2;
+  font: 650 24px var(--ui);
+}
+.wardrobe p,
+.market-note {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 10px 20px;
+}
+.market-note {
+  border: 0;
+  padding-top: 14px;
+  margin-bottom: 0;
+  color: #d4c6df;
+}
+.shop-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.shop-tabs button,
+.shop-card button,
+.wardrobe button {
+  font-size: 14px;
+  min-height: 41px;
+  padding: 8px 12px;
+  box-shadow: none;
+  border-radius: 12px;
+}
+.shop-tabs button[aria-pressed="true"],
+.actions button[aria-pressed="true"] {
+  background: #ffde9e;
+  color: #261c35;
+}
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  gap: 7px;
+}
+.shop-card.trying,
+.shop-card:focus-within {
+  border-color: #ffda8b;
+}
+.shop-card.is-equipped {
+  border-color: #9cdecb88;
+}
+.shop-card h3 {
+  font-size: 20px;
+}
+.shop-card small {
+  color: #d4c6df;
+}
+.shop-card .item-preview {
+  width: 100%;
+  border: none;
+  padding: 0;
+  position: relative;
+}
+.item-preview:after,
+.item-preview:before {
+  content: "✦";
+  position: absolute;
+  top: 17%;
+  left: 18%;
+  color: #ffe2ae99;
+}
+.item-preview:after {
+  top: 65%;
+  left: 78%;
+  font-size: 10px;
+}
+.item-preview svg {
+  height: 114px;
+  filter: drop-shadow(0 6px 4px #130e26aa);
+}
+.item-preview:hover svg {
+  scale: 1.06;
+}
+.shop-price,
+.next-token {
+  color: #ffdc97;
+}
+.actions {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  width: 100%;
+}
+.actions button {
+  flex: auto;
+  padding: 7px;
+}
+.actions button:disabled {
+  opacity: 0.68;
+}
+.is-equipped .actions button {
+  color: #aceedb;
+  opacity: 1;
+  background: #203944;
+}
+@media (max-width: 1060px) {
+  .shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  .shop-layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .wardrobe {
+    position: static;
+    display: grid;
+    grid-template-columns: 35% 1fr;
+    align-items: center;
+    padding: 0 10px 0 0;
+  }
+  .fitting {
+    grid-row: 1/5;
+    align-self: stretch;
+    display: flex;
+  }
+  .fitting svg {
+    max-height: 160px;
+  }
+  .wardrobe h2 {
+    font-size: 19px;
+    margin-top: 12px;
+  }
+  .wardrobe p,
+  .market-note {
+    font-size: 12px;
+    margin: 6px;
+    padding: 0;
+  }
+  .market-note {
+    padding-top: 5px;
+  }
+  .shop-heading {
+    padding: 16px;
+  }
+  .token-wallet {
+    min-width: 0;
+  }
+  .shop-card {
+    padding: 9px;
+    gap: 6px;
+  }
+  .shop-card h3 {
+    font-size: 17px;
+  }
+  .shop-tabs button {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .shop-grid {
+    gap: 9px;
+  }
+  .item-preview svg {
+    height: 96px;
+  }
+}
+@media (max-width: 530px) {
+  .token-wallet {
+    width: 100%;
+    padding: 8px 12px;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 5px 12px;
+  }
+  .token-wallet strong {
+    grid-row: 1/3;
+    font-size: 18px;
+  }
+  .token-wallet small {
+    font-size: 12px;
+  }
+  .profile-look {
+    flex-direction: column;
+    text-align: center;
+  }
+  .actions button {
+    font-size: 13px;
+    padding: 5px;
+  }
+}
+.shop-heading {
+  background:
+    linear-gradient(
+      90deg,
+      #18142ebd,
+      transparent 50%,
+      transparent 66%,
+      #161127b0
+    ),
+    url("/market.svg") center 53% / cover;
+}
+.fitting {
+  background:
+    radial-gradient(ellipse at 50% 50%, #8173b477, transparent 65%),
+    linear-gradient(transparent 25%, #241c37),
+    url("/market.svg") 14% center/cover;
+}
+@media (max-width: 530px) {
+  .shop-heading {
+    background:
+      linear-gradient(90deg, #18142ed9, transparent),
+      url("/market.svg") 49% center/cover;
+  }
+  header:has(+ main .shop) {
+    gap: 10px;
+    padding-block: 12px;
+  }
+  header:has(+ main .shop) nav {
+    gap: 2px;
+    justify-content: center;
+  }
+  header:has(+ main .shop) nav button {
+    min-height: 40px;
+    padding: 4px 5px;
+    font-size: 12px;
+  }
+  main:has(.shop) .topline {
+    padding-block: 10px;
+  }
 }

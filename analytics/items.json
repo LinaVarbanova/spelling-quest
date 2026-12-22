@@ -1,0 +1,94 @@
+{
+  "pet-fox": {
+    "name": "Ember Fox",
+    "price": 8
+  },
+  "pet-owl": {
+    "name": "Moon Owl",
+    "price": 12
+  },
+  "pet-dragon": {
+    "name": "Prism Dragon",
+    "price": 20
+  },
+  "robe-tide": {
+    "name": "Tideweaver robe",
+    "price": 5
+  },
+  "robe-ember": {
+    "name": "Sunset robe",
+    "price": 5
+  },
+  "hat-moon": {
+    "name": "Moonlight hat",
+    "price": 6
+  },
+  "hat-crown": {
+    "name": "Starlight crown",
+    "price": 15
+  },
+  "staff-prism": {
+    "name": "Prism staff",
+    "price": 7
+  },
+  "staff-rose": {
+    "name": "Rose quartz staff",
+    "price": 7
+  },
+  "aura-stars": {
+    "name": "Star orbit",
+    "price": 10
+  },
+  "aura-ring": {
+    "name": "Crystal halo",
+    "price": 10
+  },
+  "pet-bunny": {
+    "name": "Cloud Bunny",
+    "price": 10
+  },
+  "pet-cat": {
+    "name": "Starlight Cat",
+    "price": 12
+  },
+  "pet-phoenix": {
+    "name": "Dawn Phoenix",
+    "price": 16
+  },
+  "hair-chestnut": {
+    "name": "Chestnut curls",
+    "price": 4
+  },
+  "hair-silver": {
+    "name": "Silver sweep",
+    "price": 5
+  },
+  "hair-midnight": {
+    "name": "Midnight braid",
+    "price": 5
+  },
+  "back-fairy": {
+    "name": "Crystal wings",
+    "price": 12
+  },
+  "back-dragon": {
+    "name": "Dragon wings",
+    "price": 16
+  },
+  "back-pack": {
+    "name": "Explorer pack",
+    "price": 6
+  },
+  "robe-aurora": {
+    "name": "Aurora robe",
+    "price": 14
+  },
+  "staff-comet": {
+    "name": "Comet staff",
+    "price": 18
+  },
+  "hat-solar": {
+    "name": "Solar crown",
+    "price": 24
+  }
+}

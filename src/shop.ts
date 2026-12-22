@@ -14,6 +14,7 @@ export type ShopItem = {
   slot: Slot;
   name: string;
   price: number;
+  mastery?: number;
   color: string;
   description: string;
 };
@@ -242,14 +243,44 @@ export const shopItems: ShopItem[] = [
     color: "#b98763",
     description: "A little leather pack for every new trail.",
   },
+  {
+    id: "robe-aurora",
+    slot: "robe",
+    name: "Aurora robe",
+    price: 14,
+    mastery: 10,
+    color: "#74eabb",
+    description: "A silk mantle woven from the northern lights.",
+  },
+  {
+    id: "staff-comet",
+    slot: "staff",
+    name: "Comet staff",
+    price: 18,
+    mastery: 30,
+    color: "#ff694f",
+    description: "A glowing fragment of a fallen star.",
+  },
+  {
+    id: "hat-solar",
+    slot: "hat",
+    name: "Solar crown",
+    price: 24,
+    mastery: 60,
+    color: "#ff903c",
+    description: "A crown of sunbeams for a master spellkeeper.",
+  },
 ];
 export type Collection = {
   spent: number;
+  // Purchases made before token pricing changed stay paid at their original rate.
+  legacySpent?: number;
   owned: string[];
   equipped: Record<Slot, string>;
 };
 export const freshCollection = (): Collection => ({
   spent: 0,
+  legacySpent: 0,
   owned: shopItems.filter((i) => i.price === 0).map((i) => i.id),
   equipped: {
     pet: "pet-none",
@@ -278,8 +309,20 @@ export function upgradeCollection(c: Collection): Collection {
 }
 export const collectionFor = (p: Pick<Progress, "collection">) =>
   p.collection ? upgradeCollection(p.collection) : freshCollection();
+export const xpPerToken = 60;
+export function wallet(p: Pick<Progress, "xp" | "collection">) {
+  const c = collectionFor(p);
+  const legacy = c.legacySpent ?? c.spent;
+  const remaining = p.xp - legacy * 10 - (c.spent - legacy) * xpPerToken;
+  return {
+    tokens: Math.floor(remaining / xpPerToken),
+    towardNext: remaining % xpPerToken,
+  };
+}
 export const tokenBalance = (p: Pick<Progress, "xp" | "collection">) =>
-  Math.floor(p.xp / 10) - collectionFor(p).spent;
+  wallet(p).tokens;
+export const masteredCount = (p: Progress) =>
+  Object.values(p.records).filter((r) => r.mastered).length;
 export function itemById(id: string) {
   const item = shopItems.find((i) => i.id === id);
   if (!item) throw Error("Unknown shop item.");
@@ -289,11 +332,18 @@ export function purchaseItem(p: Progress, id: string): Progress {
   const item = itemById(id),
     c = collectionFor(p);
   if (c.owned.includes(id)) return p;
+  if (item.mastery && masteredCount(p) < item.mastery)
+    throw Error("Master more words to unlock this item.");
   if (tokenBalance(p) < item.price)
     throw Error("Keep practising to earn enough tokens for this item.");
   return {
     ...p,
-    collection: { ...c, spent: c.spent + item.price, owned: [...c.owned, id] },
+    collection: {
+      ...c,
+      legacySpent: c.legacySpent ?? c.spent,
+      spent: c.spent + item.price,
+      owned: [...c.owned, id],
+    },
   };
 }
 export function equipItem(p: Progress, id: string): Progress {
@@ -325,6 +375,18 @@ export function validateCollection(value: unknown, xp: number): void {
     Array.isArray(c.equipped)
   )
     throw Error("Invalid shop collection.");
+  const legacySpent = c.legacySpent === undefined ? c.spent : c.legacySpent;
+  if (
+    !Number.isSafeInteger(legacySpent) ||
+    legacySpent < 0 ||
+    legacySpent >
+      c.owned.reduce(
+        (sum, id) => sum + (itemById(id).mastery ? 0 : itemById(id).price),
+        0,
+      ) ||
+    wallet({ xp, collection: c }).tokens < 0
+  )
+    throw Error("Invalid token spending.");
   const oldSlots = ["pet", "robe", "hat", "staff", "aura"] as const;
   if (
     oldSlots.some((slot) => typeof c.equipped[slot] !== "string") ||
@@ -353,7 +415,7 @@ export function appearance(equipped?: Record<Slot, string>) {
     robe: itemById(e.robe).color,
     hat: itemById(e.hat).color,
     staff: itemById(e.staff).color,
-    crown: e.hat === "hat-crown",
+    crown: e.hat === "hat-crown" || e.hat === "hat-solar",
     pet: e.pet,
     aura: e.aura,
     hair: e.hair,

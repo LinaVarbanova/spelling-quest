@@ -78,3 +78,42 @@ export function TreasureChest() {
     </svg>
   );
 }
+
+const glyphs: Record<string, string> = {
+  map: "M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17M15 5v17",
+  vault: "M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15",
+  profile: "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 21a9 7 0 0 1 18 0Z",
+  shop: "M4 8h16l1 13H3ZM8 10V6a4 4 0 0 1 8 0v4",
+  settings:
+    "M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0",
+  sound: "M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8M19 5q7 7 0 14",
+  lock: "M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3M12 14v3",
+};
+export function Glyph({ name }: { name: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={glyphs[name]} />
+    </svg>
+  );
+}
+export function Scenery({ world }: { world: number }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={"scenery" + (world > 2 ? " southern" : "")}
+      style={{
+        backgroundPosition: `${[1, 50, 99][world % 3]}% ${world < 3 ? 1 : 99}%`,
+      }}
+    />
+  );
+}

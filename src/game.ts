@@ -164,7 +164,10 @@ export function recordAnswer(
       ? old.streak
       : (old?.streak || 0) + 1
     : 0;
-  const earned = correct ? (old?.correct ? 5 : hint ? 10 : 20) : 0;
+  const recentWin = old?.history.some(
+    (a) => a.correct && now - a.at < 86400000,
+  );
+  const earned = !correct || recentWin ? 0 : old?.correct ? 5 : hint ? 10 : 20;
   const day = new Date(now).toLocaleDateString("en-CA");
   return {
     correct,

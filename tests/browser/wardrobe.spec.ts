@@ -3,7 +3,7 @@ test("legacy pets remain equipped; adoption, hair and wings appear in a playable
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Adventurer", exact: true }).click();
   await page.locator("input[type=file]").setInputFiles({
     name: "old-shop.json",
@@ -12,7 +12,7 @@ test("legacy pets remain equipped; adoption, hair and wings appear in a playable
       JSON.stringify({
         version: 1,
         curriculumVersion: 2,
-        xp: 500,
+        xp: 2600,
         completedQuests: [],
         records: {},
         activeDays: [],

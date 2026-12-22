@@ -1,3 +1,4 @@
+import { collector, counts } from "./analytics";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
@@ -29,15 +30,20 @@ import {
   type SpeechSettings,
   type Candidate,
 } from "./speech";
-import { Crest, TreasureChest, WorldArt } from "./Art";
+import { Glyph, Scenery, Crest, TreasureChest, WorldArt } from "./Art";
 import "./style.css";
 import "./playground.css";
 import "./quest-scene.css";
 import "./shop.css";
-import Shop, { CharacterPortrait } from "./Shop";
+import "./storybook.css";
+import Shop, { CharacterPortrait } from "./Market";
 import {
   collectionFor,
+  shopItems,
+  masteredCount,
   tokenBalance,
+  wallet,
+  xpPerToken,
   purchaseItem,
   equipItem,
   itemById,
@@ -46,7 +52,24 @@ const QuestScene = lazy(() => import("./QuestScene"));
 const IslandPlayground = lazy(() => import("./IslandPlayground"));
 const recognizer = new BrowserSpellingRecognizer();
 const today = () => new Date().toLocaleDateString("en-CA");
+const offlineReady = "Adventure downloaded. You can now reopen it offline.";
 function App() {
+  const [sharing, setSharing] = useState(false);
+  const [goal, setGoal] = useState(() => {
+    try {
+      return localStorage.getItem("market-goal") || "";
+    } catch {
+      return "";
+    }
+  });
+  function chooseGoal(id: string) {
+    setGoal(id);
+    try {
+      localStorage.setItem("market-goal", id);
+    } catch {
+      /* Session only */
+    }
+  }
   const [progress, setProgress] = useState<Progress>(freshProgress),
     [ready, setReady] = useState(false),
     [page, setPage] = useState("map"),
@@ -62,6 +85,7 @@ function App() {
     ),
     [lives, setLives] = useState(3),
     [score, setScore] = useState(0),
+    [startXP, setStartXP] = useState(0),
     [notice, setNotice] = useState(""),
     [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]),
     [settings, setSettings] = useState<SpeechSettings>({
@@ -119,10 +143,7 @@ function App() {
         setUpdate(() => () => void apply(true));
       },
       onOfflineReady() {
-        setNotice(
-          (current) =>
-            current || "Adventure downloaded. You can now reopen it offline.",
-        );
+        setNotice((current) => current || offlineReady);
       },
     });
   }, []);
@@ -145,6 +166,7 @@ function App() {
       recognizer.stop();
       speaker.stop();
       setListening(false);
+      counts.finish(active, false, false);
       setPage("reward");
     }
   }, [countdown, page, timed, active.world, result]);
@@ -169,6 +191,9 @@ function App() {
     setListening(false);
     setFinishing(false);
   }
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [page, sceneRun]);
   function go(p: string) {
     stop();
     setPage(p);
@@ -183,6 +208,7 @@ function App() {
     setCountdown(90);
   }
   function start(q: Quest) {
+    counts.start(q);
     setSceneRun((r) => r + 1);
     stop();
     setActive(q);
@@ -190,6 +216,7 @@ function App() {
     setRound(0);
     setLives(q.world >= 4 ? 2 : 3);
     setScore(0);
+    setStartXP(progress.xp);
     resetRound();
     setPage("quest");
   }
@@ -232,6 +259,12 @@ function App() {
       let updated = buy ? purchaseItem(progress, id) : equipItem(progress, id);
       if (equipNow) updated = equipItem(updated, id);
       const saved = await save(updated);
+      if (
+        saved &&
+        buy &&
+        updated.collection?.spent !== progress.collection?.spent
+      )
+        counts.purchase(id);
       setShopMessage(
         saved
           ? buy && !equipNow
@@ -261,6 +294,11 @@ function App() {
     busy.current = true;
     stop();
     const r = recordAnswer(progress, word.id, answer, Date.now(), hint, mode);
+    counts.answer(
+      mode,
+      r.correct,
+      tokenBalance(r.progress) > tokenBalance(progress),
+    );
     setResult(r);
     setScore((s) => s + (r.correct ? 1 : 0));
     if (!r.correct) setLives((l) => l - 1);
@@ -276,13 +314,16 @@ function App() {
       return;
     }
     if (round === active.words.length - 1 || lives === 0) {
+      busy.current = true;
       if (lives > 0) {
         let p = completeQuest(progress, active.id);
         if (active.id === "daily" && !p.claimedDays.includes(today()))
           p = { ...p, xp: p.xp + 25, claimedDays: [...p.claimedDays, today()] };
+        counts.finish(active, true, tokenBalance(p) > tokenBalance(progress));
         await save(p);
         chime();
-      }
+      } else counts.finish(active, false, false);
+      busy.current = false;
       setPage("reward");
     } else {
       setRound((r) => r + 1);
@@ -343,6 +384,11 @@ function App() {
     ].slice(0, 10);
     start({ id: kind, world: 0, index: 0, boss: false, words: list });
   }
+  const gainedTokens =
+    page === "reward"
+      ? tokenBalance(progress) -
+        tokenBalance({ xp: startXP, collection: progress.collection })
+      : 0;
   const failed =
     lives === 0 || (timed && active.world === 5 && countdown === 0 && !result);
   const questTitle = active.boss
@@ -381,6 +427,9 @@ function App() {
       </div>
     </div>
   );
+  const target = shopItems.find(
+    (i) => i.id === goal && !collectionFor(progress).owned.includes(i.id),
+  );
   return (
     <>
       <header>
@@ -406,33 +455,66 @@ function App() {
           ].map(([id, label]) => (
             <button
               key={id}
-              className={page === id ? "selected" : ""}
+              className={
+                page === id ||
+                (id === "map" && ["quest", "reward"].includes(page))
+                  ? "selected"
+                  : ""
+              }
               onClick={() => go(id)}
             >
+              <Glyph name={id} />
               {label}
             </button>
           ))}
-          <button aria-label="Audio settings" onClick={() => go("settings")}>
+          <button
+            className={page === "settings" ? "selected" : ""}
+            aria-label="Audio settings"
+            onClick={() => go("settings")}
+          >
+            <Glyph name="settings" />
             Settings
           </button>
         </nav>
+        <span className="xp">
+          ✦ {progress.xp} XP{" "}
+          <span>· Level {Math.floor(progress.xp / 250) + 1}</span>
+          <button
+            className="wallet-link"
+            onClick={() => go("shop")}
+            aria-label={`Open shop, ${tokenBalance(progress)} tokens`}
+          >
+            ◈ {tokenBalance(progress)}
+          </button>
+        </span>
       </header>
-      <main>
-        <div className="topline">
-          <span>JUNIOR SPELLING BEE · 2027</span>
-          <span className="xp">
-            ✦ {progress.xp} XP{" "}
-            <span>· Level {Math.floor(progress.xp / 250) + 1}</span>
-            <button
-              className="wallet-link"
-              onClick={() => go("shop")}
-              aria-label={`Open shop, ${tokenBalance(progress)} tokens`}
-            >
-              ◈ {tokenBalance(progress)}
+      <main data-page={page}>
+        {target && ["map", "shop", "reward"].includes(page) && (
+          <div className="market-goal">
+            <strong>★ {target.name}</strong>
+            <progress
+              aria-label="Tokens saved"
+              value={Math.min(target.price, tokenBalance(progress))}
+              max={target.price}
+            />
+            <span>
+              ◈ {Math.min(target.price, tokenBalance(progress))} /{" "}
+              {target.price}
+            </span>
+            {target.mastery && (
+              <span>
+                {masteredCount(progress)} / {target.mastery} mastered
+              </span>
+            )}
+            {page !== "shop" && (
+              <button onClick={() => go("shop")}>Shop →</button>
+            )}
+            <button aria-label="Remove goal" onClick={() => chooseGoal("")}>
+              ×
             </button>
-          </span>
-        </div>
-        {notice && (
+          </div>
+        )}
+        {notice && (notice !== offlineReady || page === "map") && (
           <div className="notice" role="status">
             {notice}
             <button
@@ -452,18 +534,19 @@ function App() {
         {page === "map" && (
           <>
             <section className="hero">
+              <Scenery world={nextQuest.world} />
+              <div className="fireflies" aria-hidden="true" />
               <div className="hero-copy">
-                <p className="eyebrow">YOUR ADVENTURE AWAITS</p>
+                <p className="eyebrow">
+                  ✦ &nbsp; CHAPTER 0{nextQuest.world + 1} &nbsp; / &nbsp;{" "}
+                  {worlds[nextQuest.world].name}
+                </p>
                 <h1>
                   Small words.
                   <br />
-                  Extraordinary worlds.
+                  <em>Extraordinary worlds.</em>
                 </h1>
-                <p>
-                  Six realms have lost their magic.
-                  <br />
-                  Your words have the power to bring it back.
-                </p>
+                <p>{worlds[nextQuest.world].objective}</p>
                 <button
                   className="primary"
                   disabled={!ready}
@@ -472,24 +555,137 @@ function App() {
                   Continue your journey <span>→</span>
                 </button>
                 <div className="hero-meta">
-                  10 words per quest <span>About 10 minutes</span>
+                  {nextQuest.boss
+                    ? "Guardian battle"
+                    : "Trail " + (nextQuest.index + 1)}{" "}
+                  · 10 words <span>About 10 minutes</span>
                 </div>
               </div>
-              <div className="hero-playground">
-                <Suspense
-                  fallback={
-                    <div className="playground-loading">
-                      <WorldArt world={world} />
-                      <p>Opening your world…</p>
-                    </div>
+            </section>
+            <section className="world-section">
+              <div className="section-title">
+                <div>
+                  <h2>Explore the realms</h2>
+                </div>
+                <span className="pill">
+                  {progress.completedQuests.length} / {quests.length} quests
+                  complete
+                </span>
+              </div>
+              <div className="world-grid">
+                {worlds.map((w, i) => {
+                  const qs = quests.filter((q) => q.world === i),
+                    done = qs.filter((q) =>
+                      progress.completedQuests.includes(q.id),
+                    ).length;
+                  return (
+                    <article
+                      key={w.name}
+                      className={
+                        "world " +
+                        (world === i ? "active " : "") +
+                        (done === qs.length ? "restored-world" : "")
+                      }
+                      style={{ "--world": w.color } as React.CSSProperties}
+                    >
+                      <button
+                        className="world-art"
+                        aria-pressed={world === i}
+                        aria-label={`Explore ${w.name}`}
+                        onClick={() => {
+                          setWorld(i);
+                          document
+                            .getElementById("world-quests")
+                            ?.scrollIntoView({
+                              behavior: reduced ? "instant" : "smooth",
+                              block: "center",
+                            });
+                        }}
+                      >
+                        <WorldArt world={i} thumbnail />
+                        <span className="realm-name">{w.name}</span>
+                        <span className="realm-count">
+                          <span className="seal">
+                            {done === qs.length ? (
+                              "✓"
+                            ) : isUnlocked(progress, qs[0]) ? (
+                              "✦"
+                            ) : (
+                              <Glyph name="lock" />
+                            )}
+                          </span>
+                          {done} / {qs.length} quests
+                        </span>
+                      </button>
+                    </article>
+                  );
+                })}
+              </div>
+              <div id="world-quests" className="atlas">
+                <div className="hero-playground">
+                  <Suspense
+                    fallback={
+                      <div className="playground-loading">
+                        <WorldArt world={world} />
+                        <p>Opening your world…</p>
+                      </div>
+                    }
+                  >
+                    <IslandPlayground
+                      world={world}
+                      reduced={reduced}
+                      onSelect={setWorld}
+                    />
+                  </Suspense>
+                </div>
+                <div
+                  className="quest-path panel"
+                  style={
+                    { "--world": worlds[world].color } as React.CSSProperties
                   }
                 >
-                  <IslandPlayground
-                    world={world}
-                    reduced={reduced}
-                    onSelect={setWorld}
-                  />
-                </Suspense>
+                  <p className="eyebrow">
+                    {difficultyBands[world]} · {worlds[world].mechanic}
+                  </p>
+                  <h2>{worlds[world].name}</h2>
+                  <p>{worlds[world].objective}</p>
+                  <div className="nodes">
+                    {quests
+                      .filter((q) => q.world === world)
+                      .map((q) => {
+                        const unlocked = isUnlocked(progress, q),
+                          done = progress.completedQuests.includes(q.id);
+                        return (
+                          <div className="node" key={q.id}>
+                            <button
+                              disabled={!ready || !unlocked}
+                              className={done ? "done" : ""}
+                              onClick={() => start(q)}
+                              aria-label={`${q.boss ? "Boss battle" : "Quest"} ${q.index + 1}${!unlocked ? " locked" : ""}`}
+                            >
+                              {done ? "✓" : q.boss ? <Crest /> : q.index + 1}
+                            </button>
+                            <strong>
+                              {q.boss
+                                ? "Guardian battle"
+                                : `Trail ${q.index + 1}`}
+                            </strong>
+                            <span>
+                              {unlocked
+                                ? q.boss
+                                  ? worlds[world].boss
+                                  : "10-word adventure"
+                                : "Complete the previous quest"}
+                            </span>
+                          </div>
+                        );
+                      })}
+                  </div>
+                  <p className="small">
+                    Complete each trail to open the next one. Practise any word
+                    in the Word Vault.
+                  </p>
+                </div>
               </div>
             </section>
             <section className="daily">
@@ -511,144 +707,6 @@ function App() {
                   : "Daily quest"}{" "}
                 →
               </button>
-            </section>
-            <section className="world-section">
-              <div className="section-title">
-                <div>
-                  <p className="eyebrow">SIX WORLDS. ONE EPIC JOURNEY.</p>
-                  <h2>Choose your next chapter</h2>
-                </div>
-                <span className="pill">
-                  {progress.completedQuests.length} / 25 quests restored
-                </span>
-              </div>
-              <p className="small">
-                Follow the difficulty path: simpler spellings first, trickier
-                patterns later. These are game-derived levels, not official
-                competition rankings.
-              </p>
-              <div className="world-grid">
-                {worlds.map((w, i) => {
-                  const qs = quests.filter((q) => q.world === i),
-                    done = qs.filter((q) =>
-                      progress.completedQuests.includes(q.id),
-                    ).length;
-                  return (
-                    <article
-                      key={w.name}
-                      className={
-                        "world " +
-                        (world === i ? "active " : "") +
-                        (done === qs.length ? "restored-world" : "")
-                      }
-                      style={{ "--world": w.color } as React.CSSProperties}
-                    >
-                      <button
-                        className="world-art"
-                        aria-label={`Explore ${w.name}`}
-                        onClick={() => {
-                          setWorld(i);
-                          document
-                            .getElementById("world-quests")
-                            ?.scrollIntoView({
-                              behavior: reduced ? "instant" : "smooth",
-                              block: "center",
-                            });
-                        }}
-                      >
-                        <WorldArt world={i} thumbnail />
-                        <b>{String(i + 1).padStart(2, "0")}</b>
-                        {
-                          <span className="restored">
-                            {done === qs.length
-                              ? "RESTORED"
-                              : isUnlocked(progress, qs[0])
-                                ? "PATH OPEN"
-                                : "PATH SEALED"}
-                          </span>
-                        }
-                      </button>
-                      <div className="world-content">
-                        <span className="chapter">
-                          CHAPTER {String(i + 1).padStart(2, "0")} · {done}/
-                          {qs.length} QUESTS
-                        </span>
-                        <h3>{w.name}</h3>
-                        <p>{w.objective}</p>
-                        <div className="world-bottom">
-                          <span>
-                            {w.rankRange[1] - w.rankRange[0] + 1} words ·{" "}
-                            {difficultyBands[i]}
-                          </span>
-                          <button
-                            aria-label={`Show ${w.name} quests`}
-                            onClick={() => {
-                              setWorld(i);
-                              document
-                                .getElementById("world-quests")
-                                ?.scrollIntoView({
-                                  behavior: reduced ? "instant" : "smooth",
-                                  block: "center",
-                                });
-                            }}
-                          >
-                            →
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-              <div
-                className="quest-path panel"
-                id="world-quests"
-                style={
-                  { "--world": worlds[world].color } as React.CSSProperties
-                }
-              >
-                <p className="eyebrow">
-                  {difficultyBands[world]} · {worlds[world].mechanic}
-                </p>
-                <h2>{worlds[world].name}</h2>
-                <p>{worlds[world].objective}</p>
-                <div className="nodes">
-                  {quests
-                    .filter((q) => q.world === world)
-                    .map((q) => {
-                      const unlocked = isUnlocked(progress, q),
-                        done = progress.completedQuests.includes(q.id);
-                      return (
-                        <div className="node" key={q.id}>
-                          <button
-                            disabled={!ready || !unlocked}
-                            className={done ? "done" : ""}
-                            onClick={() => start(q)}
-                            aria-label={`${q.boss ? "Boss battle" : "Quest"} ${q.index + 1}${!unlocked ? " locked" : ""}`}
-                          >
-                            {done ? "✓" : q.boss ? <Crest /> : q.index + 1}
-                          </button>
-                          <strong>
-                            {q.boss
-                              ? "Guardian battle"
-                              : `Trail ${q.index + 1}`}
-                          </strong>
-                          <span>
-                            {unlocked
-                              ? q.boss
-                                ? worlds[world].boss
-                                : "10-word adventure"
-                              : "Complete the previous quest"}
-                          </span>
-                        </div>
-                      );
-                    })}
-                </div>
-                <p className="small">
-                  Paths open in order. All 250 words are also available for
-                  practice in the Word Vault.
-                </p>
-              </div>
             </section>
             <footer>
               <span>A little practice. A lasting superpower.</span>
@@ -724,11 +782,7 @@ function App() {
                     : "Every attempt helps you grow."
                   : "Listen. Then cast your spell."}
               </h1>
-              <p>
-                {result
-                  ? "Read the word and remember its shape."
-                  : "Play the audio, then spell the word you hear."}
-              </p>
+              {result && <p>Read the word and remember its shape.</p>}
               <div className="mode-tabs" aria-label="Spelling mode">
                 <button
                   className={mode === "typed" ? "selected" : ""}
@@ -763,7 +817,7 @@ function App() {
                       disabled={listening}
                       onClick={() => speak(word.word)}
                     >
-                      ◉ Hear the word
+                      <Glyph name="sound" /> Hear the word
                     </button>
                     {active.world === 2 && (
                       <button
@@ -943,7 +997,9 @@ function App() {
                   </p>
                   <p>
                     {result.correct
-                      ? `+${result.earned} XP · ${active.boss ? "The guardian’s shield weakens." : "The path grows brighter."}`
+                      ? result.earned === 0
+                        ? "Correct! This word already earned XP in the last 24 hours."
+                        : `+${result.earned} XP · ${active.boss ? "The guardian’s shield weakens." : "The path grows brighter."}`
                       : "A life used. No XP lost. This word will return in review."}
                   </p>
                   <button
@@ -968,7 +1024,7 @@ function App() {
           <section
             className={"panel reward " + (failed ? "defeat" : "victory")}
           >
-            <WorldArt world={active.world} boss={active.boss} />
+            <Scenery world={active.world} />
             {!failed && <TreasureChest />}
             <p className="eyebrow">
               {failed
@@ -985,15 +1041,28 @@ function App() {
                   : "Another path shines brighter."}
             </h1>
             <p>
-              {score} correct out of {round + (result ? 1 : 0)} attempted ·{" "}
-              {progress.xp} total XP
+              {score} correct out of {round + (result ? 1 : 0)} attempted
             </p>
-            <p>
-              {failed
-                ? "Your practice is saved. Try the quest again when you’re ready."
-                : active.boss
-                  ? `Treasure unlocked: ${win.relic}. Your next world awaits.`
-                  : "The next path is open. First completion awards a 50 XP treasure."}
+            {failed && (
+              <p>
+                Your practice is saved. Try the quest again when you’re ready.
+              </p>
+            )}
+            {!failed && active.boss && <p>Treasure unlocked: {win.relic}.</p>}
+            <div className="haul">
+              <span>✦ +{progress.xp - startXP} XP</span>
+              <span>
+                ◈ +{gainedTokens} {gainedTokens === 1 ? "token" : "tokens"}
+              </span>
+            </div>
+            <progress
+              className="score-meter"
+              aria-label="Correct answers"
+              value={score}
+              max={active.words.length}
+            />
+            <p className="next-token">
+              ◈ {xpPerToken - wallet(progress).towardNext} XP to your next token
             </p>
             <button className="primary" onClick={() => start(active)}>
               Play again →
@@ -1009,13 +1078,11 @@ function App() {
         )}
         {page === "vault" && (
           <section className="panel">
-            <p className="eyebrow">250 WORDS. A WORLD OF POSSIBILITY.</p>
+            <p className="eyebrow">✦ &nbsp; {mastered} OF 250 WORDS MASTERED</p>
             <h1>The Word Vault</h1>
             <p>
-              Official spellings, Bulgarian translations and sentences,
-              preserved exactly. Practice any word without unlocking its world.
-              Difficulty sorting uses a game-derived estimate of spelling
-              patterns, not an official ranking.
+              Search in English or Bulgarian. Practise any word, even in a
+              locked realm.
             </p>
             <div className="vault-tools">
               <input
@@ -1049,6 +1116,9 @@ function App() {
               </button>
             </div>
             <div className="vault-grid">
+              <p className="empty-vault">
+                No matching words. Try a different search or filter.
+              </p>
               {[...words]
                 .sort(
                   vaultSort === "complexity"
@@ -1082,9 +1152,12 @@ function App() {
                     >
                       {difficultyBands[worldForWord(w.id)]}
                     </p>
-                    <p className="small">
-                      {wordComplexity(w.word).reasons.join(" · ")}
-                    </p>
+                    <details>
+                      <summary>Spelling patterns</summary>
+                      <p className="small">
+                        {wordComplexity(w.word).reasons.join(" · ")}
+                      </p>
+                    </details>
                     <p>{w.translation_bg}</p>
                     <p className="example">{w.example_en}</p>
                     <progress
@@ -1102,7 +1175,7 @@ function App() {
                         aria-label={`Hear ${w.word}`}
                         onClick={() => speak(w.word)}
                       >
-                        Hear
+                        <Glyph name="sound" /> Hear
                       </button>{" "}
                       <button
                         onClick={() => {
@@ -1127,6 +1200,8 @@ function App() {
         {page === "shop" && (
           <>
             <Shop
+              goal={goal}
+              onGoal={chooseGoal}
               progress={progress}
               pending={saving}
               onAction={(id, buy, equipNow) =>
@@ -1142,9 +1217,12 @@ function App() {
         )}
         {page === "profile" && (
           <section className="panel">
-            <p className="eyebrow">YOUR JOURNEY, AT A GLANCE</p>
+            <p className="eyebrow">
+              ✦ &nbsp; LEVEL {Math.floor(progress.xp / 250) + 1}
+            </p>
             <h1>Adventurer’s journal</h1>
             <div className="profile-look">
+              <Scenery world={nextQuest.world} />
               <CharacterPortrait equipped={collectionFor(progress).equipped} />
               <div>
                 <h2>Your spellkeeper</h2>
@@ -1180,8 +1258,8 @@ function App() {
             </p>
             <p>
               Mastery takes three successful sessions at least 24 hours apart.
-              Hints lower first-answer XP. Replays award 5 XP; quest treasure is
-              awarded once.
+              Hints lower first-answer XP. Reviews earn 5 XP after 24 hours;
+              quest treasure is awarded once.
             </p>
             <div className="stats">
               {(["typed", "spoken"] as Mode[]).map((m) => {
@@ -1218,7 +1296,7 @@ function App() {
                 const won = hasRelic(progress, i);
                 return (
                   <div className={won ? "collected" : ""} key={w.name}>
-                    <Crest />
+                    <WorldArt world={i} thumbnail />
                     <strong>{w.relic}</strong>
                     <small>{won ? "Collected" : `Defeat ${w.boss}`}</small>
                   </div>
@@ -1284,8 +1362,11 @@ function App() {
         )}
         {page === "settings" && (
           <section className="panel settings">
-            <p className="eyebrow">MAKE YOURSELF AT HOME</p>
+            <p className="eyebrow">✦ &nbsp; SETTINGS</p>
             <h1>Audio & comfort</h1>
+            <h2>
+              <Glyph name="sound" /> Listening
+            </h2>
             <label>
               English accent
               <select
@@ -1345,6 +1426,37 @@ function App() {
               online and require internet. Start the microphone when you are
               ready; your browser handles microphone permission.
             </p>
+            {collector && (
+              <section>
+                <h2>Optional play statistics</h2>
+                <p id="count-description">
+                  For parents and guardians. Share counts of active days, repeat
+                  visits, rounds, realms, spelling mode, correct and missed
+                  answers, tokens and items collected. We keep the last active
+                  date on this browser to count it once a day. No words,
+                  recordings or player IDs are sent to the counter. The
+                  receiving service sees your network address during delivery.
+                  Daily totals are kept for up to 90 days.
+                </p>
+                <label className="consent">
+                  <input
+                    type="checkbox"
+                    checked={sharing}
+                    aria-describedby="count-description"
+                    onChange={(e) => {
+                      counts.enable(e.target.checked);
+                      setSharing(e.target.checked);
+                    }}
+                  />
+                  Share play statistics until this page is reloaded
+                </label>
+                <p className="small">
+                  Turning this off stops new reports and clears the local date.
+                  Past totals cannot be separated by player.
+                </p>
+              </section>
+            )}
+            <h2>Game preferences</h2>
             <label className="consent">
               <input
                 type="checkbox"
@@ -1376,9 +1488,8 @@ function App() {
               Championship timer · 90 seconds per word
             </label>
             <p className="small">
-              No accounts, ads, paid services or app backend. Speech and comfort
-              settings apply to this visit. Your game progress is saved
-              separately.
+              No accounts or ads. Speech and comfort settings apply to this
+              visit. Your game progress is saved separately.
             </p>
           </section>
         )}

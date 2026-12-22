@@ -1,4 +1,5 @@
-import { CharacterPortrait } from "./Shop";
+import { Scenery } from "./Art";
+import { CharacterPortrait } from "./Market";
 import { itemById, appearance, freshCollection } from "./shop";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -132,8 +133,9 @@ export default function QuestScene({
     );
   return (
     <section className="quest-stage-shell" aria-label="Sky Trail quest">
+      <Scenery world={world} />
       <div className="quest-stage-title">
-        <p className="eyebrow">SPELL THE BRIDGE · CROSS THE SKY</p>
+        <p className="eyebrow">SKY TRAIL</p>
         <h2>{title}</h2>
         <p>{objective}</p>
         <p className="active-companion">

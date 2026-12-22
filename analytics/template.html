@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Spelling Quest | Play statistics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f9f4ed;background:radial-gradient(ellipse at 70% 0,#211b37,transparent 58%),#100f20;min-height:100vh;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1220px;margin:auto;padding:28px 4vw 54px}
+header,.row,.tabs,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:20px;letter-spacing:-.7px;font-weight:700}
+.gold,.brand b{color:#ffda90}#label{font-size:12px;color:#ffda90;background:#ffda9012;border-radius:20px;padding:8px 14px;font-weight:650}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,4vw,48px);line-height:1.2;letter-spacing:-.05em}
+h2{font-size:20px;letter-spacing:-.035em;margin-bottom:6px}
+p,small,footer,.legend{color:#c3bcd5;font-size:13px}
+.intro{margin:35px 0 20px}
+.tabs{background:#100f20;padding:4px;border-radius:30px;gap:0}
+button{color:#c3bcd5;font:600 13px system-ui;border:0;border-radius:30px;padding:10px 15px;background:none;cursor:pointer}
+button[aria-pressed=true]{background:#ffda90;color:#181322}button:focus-visible{outline:2px solid #fff}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-top:15px}
+article{border-radius:20px;background:#1f1c33;padding:22px;min-width:0}
+.big{font-size:clamp(29px,3vw,40px);font-weight:680;letter-spacing:-.04em;margin:4px 0}
+.wide{grid-column:span 2}.full{grid-column:1/-1}
+.legend{justify-content:flex-start;gap:18px}.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#c1adff;margin-right:6px}.legend span+span:before{background:#7ee1c6}
+#bars{height:170px;display:flex;align-items:flex-end;gap:clamp(1px,.35vw,6px);margin:14px 0 6px;background:repeating-linear-gradient(0deg,#aaa2ce11 0 1px,transparent 1px 25%)}
+.bar{flex:1;background:#c1adff;max-width:74px;margin-inline:auto;border-radius:5px 5px 0 0;position:relative;cursor:crosshair;outline-offset:3px;min-height:2px}
+.bar>i{position:absolute;bottom:0;left:0;right:0;background:#7ee1c6}
+.bar:hover,.bar:focus{background:#ffda90}
+#readout{color:#fff3dc;margin-top:14px;min-height:22px}
+.track{background:#35304c;overflow:hidden;border-radius:6px;margin-top:6px;height:8px}.track i{display:block;height:100%;background:#ac97f4;border-radius:6px}
+.metric{margin:16px 0}.metric .row{font-size:14px}.metric b{font-weight:550;color:#efeaff}
+footer{padding-top:20px}footer p{margin:8px 0}#sample{color:#ffda90}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}article{padding:16px}.tabs{margin-top:5px}.metric .row{gap:4px}}
+@media(max-width:500px){main{padding:18px 12px}.grid article{padding:14px}small,p{font-size:12px}.intro{margin-top:22px}.tabs button{padding-inline:12px}}
+</style></head>
+<body><main>
+<header><div class="brand"><b>✦</b> Spelling Quest</div><div id="label"></div></header>
+<div class="intro row"><div><h1>Play statistics</h1><p id="subtitle"></p></div><div class="tabs" aria-label="Reporting period"><button>7 days</button><button>30 days</button><button>90 days</button></div></div>
+<p id="sample"></p>
+<div class="grid" id="cards"></div>
+<div class="grid">
+<article class="full"><div class="row"><h2>Daily activity</h2><div class="legend"><span>First observed</span><span>Returning</span></div></div>
+<p id="readout" aria-live="polite"></p><div id="bars" role="group" aria-label="Daily browser counts"></div><div class="row"><small id="first"></small><small id="last"></small></div></article>
+<article class="wide"><h2>Realm progress</h2><p>Wins and starts recorded during this period</p><div id="realms"></div><p id="outcomes"></p></article>
+<article class="wide"><h2>Spelling practice</h2><p id="attempts"></p><div id="learning"></div><h2 style="margin-top:28px">Token flow</h2><p id="flow"></p><div id="economy"></div></article>
+<article class="full"><h2>Most collected items</h2><p>Top five by number of in-game purchases</p><div id="items"></div></article>
+</div>
+<footer><p>One active browser means at least one spelling submission that day. Returning means it recorded an earlier active day on the same browser. Shared devices, cleared storage, missing consent and offline play affect these estimates.</p>
+<p>Starts include opened rounds. Wins and losses count finished rounds. Leaving early or finishing on another day can cause totals to differ. The report has no player histories.</p>
+<p id="stamp"></p></footer>
+</main>
+<script>
+const {rows,demo,items,generated}=/*DATA*/;
+const by=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("en-US",{maximumFractionDigits:1});
+const pct=(n,total)=>total?fmt(n/total*100)+"%":"N/A";
+const date=d=>new Date(d+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+const screens=["Enchanted Forest","Crystal Caves","Whispering Mountains","Shadow Castle","Dragon’s Lair","Champion’s Kingdom","Other practice"];
+const keys=[0,1,2,3,4,5,"practice"];
+const buttons=document.querySelectorAll("button");
+by("label").textContent=demo?"Sample data · No live players":"Private report · Daily totals";
+by("stamp").textContent="Snapshot generated "+generated.slice(0,16).replace("T"," ")+" UTC. The last day may be incomplete.";
+function meter(title,n,max,caption,color="#b7a3ff"){
+return '<div class="metric"><div class="row"><span>'+title+'</span><b>'+caption+'</b></div><div class="track"><i style="background:'+color+';width:'+Math.min(100,n/Math.max(1,max)*100)+'%"></i></div></div>';
+}
+function show(period){
+ buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String([7,30,90][i]===period)));
+ const days=Object.keys(rows).slice(-period);
+ const sum=k=>days.reduce((a,d)=>a+(rows[d][k]||0),0);
+ const total=k=>keys.reduce((a,i)=>a+sum(k+"."+i),0);
+ const won=total("won"),lost=total("lost"),started=total("start"),active=sum("active"),earned=sum("earned"),spent=sum("spent"),answers=sum("typed")+sum("spoken");
+ by("subtitle").textContent=date(days[0])+" to "+date(days.at(-1))+" · UTC";
+ by("sample").textContent=demo?"These figures are simulated to demonstrate the dashboard.":(!answers && !started?"No play reports received for this period.":"Only opted-in play is represented.");
+ by("cards").innerHTML=[
+ ["Daily active browsers",fmt(active/period),"Average per calendar day"],
+ ["Return share",pct(sum("returning"),active),"Of active browser-days"],
+ ["Round starts",fmt(started),fmt(won+lost)+" finished"],
+ ["Spelling accuracy",pct(sum("correct"),answers),fmt(answers)+" attempts"]
+ ].map(([label,value,note],i)=>'<article><small>'+label+'</small><div class="big '+(i===0?"gold":"")+'">'+value+'</div><small>'+note+'</small></article>').join("");
+ const peak=Math.max(1,...days.map(d=>rows[d].active||0));
+ by("bars").replaceChildren();
+ days.forEach(d=>{
+ const n=rows[d].active||0,r=rows[d].returning||0;
+ const bar=document.createElement("div");bar.className="bar";bar.tabIndex=0;
+ bar.style.height=(n/peak*100)+"%";if(!n)bar.style.background="#433e5b";
+ const label=date(d)+" · "+fmt(n)+" active · "+fmt(n-r)+" first observed · "+fmt(r)+" returning";
+ bar.setAttribute("aria-label",label);bar.setAttribute("role","img");
+ bar.innerHTML='<i style="height:'+(r/Math.max(n,1)*100)+'%"></i>';
+ bar.onfocus=bar.onpointerenter=()=>by("readout").textContent=label;
+ by("bars").append(bar);
+ });
+ by("bars").lastChild.onfocus();by("first").textContent=date(days[0]);by("last").textContent=date(days.at(-1));
+ const highest=Math.max(...keys.map(k=>sum("start."+k)),...keys.map(k=>sum("won."+k)));
+ by("realms").innerHTML=keys.map((k,i)=>meter(screens[i],sum("won."+k),highest,fmt(sum("won."+k))+" wins · "+fmt(sum("start."+k))+" starts","#7ee1c6")).join("");
+ by("outcomes").textContent=fmt(won)+" won · "+fmt(lost)+" lost · "+pct(won,won+lost)+" win rate among finished rounds";
+ by("attempts").textContent=fmt(sum("correct"))+" correct · "+fmt(answers-sum("correct"))+" missed";
+ by("learning").innerHTML=["typed","spoken"].map((k,i)=>meter(i?"Spoken":"Typed",sum(k),answers,fmt(sum(k))+" · "+pct(sum(k),answers))).join("");
+ by("flow").textContent=pct(spent,earned)+" spent relative to tokens earned in this period";
+ by("economy").innerHTML=meter("Earned",earned,Math.max(earned,spent),fmt(earned),"#ffda90")+meter("Spent",spent,Math.max(earned,spent),fmt(spent),"#7ee1c6");
+ const top=Object.keys(items).map(id=>[items[id].name,sum("buy."+id)]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ by("items").innerHTML=top.map(([name,n])=>meter(name,n,top[0][1],fmt(n),"#ffda90")).join("")||"<p>No purchases reported.</p>";
+}
+buttons.forEach((b,i)=>b.onclick=()=>show([7,30,90][i]));
+show(30);
+</script></body></html>

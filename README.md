@@ -4,11 +4,11 @@
 
 First-time hosting setup: open [Settings → Pages](https://github.com/LinaVarbanova/spelling-quest/settings/pages), choose **GitHub Actions** as the source, then run **Test and deploy GitHub Pages** from the [Actions tab](https://github.com/LinaVarbanova/spelling-quest/actions/workflows/deploy.yml). The play link becomes available after a successful deployment.
 
-A free, static React + TypeScript + Vite fantasy spelling adventure for the **2027 Bulgarian National English Spelling Bee JUNIOR school level**. No accounts, tracking, paid APIs or application server.
+A free, static React + TypeScript + Vite fantasy spelling adventure for the **2027 Bulgarian National English Spelling Bee JUNIOR school level**. No accounts or paid APIs. Default builds send no game statistics. See [optional aggregate counters](analytics/README.md).
 
 ## Run
 
-Requires Node 22+ and npm.
+Use Node 22.13+ on the Node 22 line or a maintained Node 24 release and npm.
 
 ```sh
 npm install
@@ -41,7 +41,7 @@ The six worlds contain **25 ten-word quests**, including six guardian battles. C
 | Dragon’s Lair | 191–230 | 4 | Two-life endurance |
 | Champion’s Kingdom | 231–250 | 2 | No hints; optional 90-second word timer |
 
-Regular quests have three lives (two in the last two worlds); missed words return in review. Bosses require every word correct, with retries using remaining lives. The last world culminates in a championship guardian. First quest completion gives 50 bonus XP; correct first answers give 20 XP, or 10 with hints; replays give 5. Relics, achievements, and daily review treasure are earned through play. The Word Vault also provides a ten-word weekly review challenge that can be replayed at any time. Daily treasure grants 25 XP once per local calendar day; there are no streak-loss penalties. Short sessions and breaks are encouraged.
+Regular quests have three lives (two in the last two worlds); missed words return in review. Bosses require every word correct, with retries using remaining lives. The last world culminates in a championship guardian. First quest completion gives 50 bonus XP; correct first answers give 20 XP, or 10 with hints; a correct review gives 5 after 24 hours without a correct answer for that word. Relics, achievements, and daily review treasure are earned through play. The Word Vault also provides a ten-word weekly review challenge that can be replayed at any time. Daily treasure grants 25 XP once per local calendar day; there are no streak-loss penalties. Short sessions and breaks are encouraged.
 
 The initial learning path is sorted **from simpler to more complex spelling**, not alphabetically. `src/difficulty.ts` combines length, vowel teams, doubled consonants, final-e patterns, less common consonant sequences, soft c/g and longer endings. An explicit reference table raises selected irregular words such as `cough`, `cupboard`, `hygiene`, `environment` and `rhythm` even when they are short. Ties use length, alphabetical order and then original ID for deterministic results. These are transparent game-derived estimates, **not official competition levels, measured student difficulty, or a claim that every learner finds the same words hard**. The Word Vault defaults to difficulty and can switch to alphabetical or official-list order; each word shows its band and pattern reasons. Worlds retain their themed mechanics, hints, life budgets, boss battles and optional championship timer. Review prioritizes overdue words, then a combined error-rate/mistake-frequency score and earliest due date. Mastery requires three successful sessions separated by at least 24 hours; a mistake resets the word’s success streak. The default review schedule is 1, 3, 7, 14, 30 days and is injectable in `recordAnswer` for alternative schedules. Per-word history retains typed/spoken provenance, hints, timestamps and outcomes.
 
@@ -77,13 +77,13 @@ Browser progress remains in IndexedDB per origin; export it from Adventurer befo
 
 Stop and inspect the letter tiles. Correct any misrecognized letters, then press **Confirm letters & cast spell**. This single action confirms and scores the spelling; there is no separate confirmation checkbox. Recognition requests final results rather than interim hypotheses. Drafts from a browser session ending on silence are discarded instead of being added to the next session. Some browser services replay growing full-phrase results in different result slots; the app collapses those to the latest revision and explicitly flags the result for review. Isolated repeated letters such as `B E E` are retained. This normalization never consults the expected word or silently corrects a spelling. A last unfinished draft may be offered only after Stop, marked uncertain. Recognition never submits or marks an answer wrong automatically. Low confidence and unknown tokens are flagged for review. Corrections are free and remain marked as spoken provenance. Unsupported browsers show a visible explanation; typed entry is an explicit mode choice.
 
-The `SpellingRecognizer` interface remains modular. An experimental local Vosk adapter remains in `src/local-recognizer.ts` for possible future integration, but is not exposed, loaded or downloaded by the current app. There is no automatic local-engine switch. Microphone recording starts only when the player presses **Start recording**; choosing the browser service does not keep the microphone continuously recording.
+The `SpellingRecognizer` interface remains modular. An experimental local Vosk adapter remains in `experiments/local-recognizer.ts` for possible future integration, but is not exposed, loaded or downloaded by the current app. There is no automatic local-engine switch. Microphone recording starts only when the player presses **Start recording**; choosing the browser service does not keep the microphone continuously recording.
 
 ## Cloud Market and character customization
 
 Open **Shop** from the navigation, the token balance or the Adventurer profile. Preview and collect Ember Fox, Moon Owl, Prism Dragon, Cloud Bunny, Starlight Cat or Dawn Phoenix companions; choose robes, hats, hairstyles, staffs, magical effects, wings and an explorer pack. **Adopt & equip** purchases a pet and immediately makes it the active companion. **Buy** only collects it; press the highlighted **Equip** button to use a collected item. Purchases unlock items permanently in the current save. Press **Equip** to use them, or equip the original free item / Solo adventurer to remove an accessory or pet. The profile portrait and next Sky Trail quest show the equipped character, with the companion following the hero. Pets are enlarged and follow on the camera-facing side of the path rather than hiding behind the hero. The quest labels the active companion by name. The guiding wisp remains available for missed words. Motion effects respect reduced motion. Live quest characters require WebGL; the quest fallback now shows the equipped SVG portrait and pet name alongside the original artwork when WebGL is unavailable. Shop and profile portraits also work without WebGL.
 
-Every **10 total XP earned gives one token**, including all XP from earlier saves. The balance is `floor(total XP / 10) − tokens spent`; purchases never reduce XP or level. Spelling and quest rewards keep their existing rules, and there are no real-money purchases, boosts, subscriptions, pet upkeep or penalties. Previewing and changing equipped items are free. There is no random loot or timed shop stock.
+Every **60 XP earns one token**. Older purchases remain paid at 10 XP per token. Unspent XP converts at the new rate, including partial progress. The optional legacySpent field records the old portion of spending on the first new purchase. Mastering 10, 30 and 60 words opens the Aurora robe, Comet staff and Solar crown for purchase. Purchases never reduce XP or level. Use Set goal to track one item on the map and quest results. The goal stays in this browser. There are no real-money purchases, boosts, subscriptions, pet upkeep or penalties. Previewing and changing equipped items are free. There is no random loot or timed shop stock.
 
 The optional `collection` field in the existing progress backup stores owned item IDs, total spending and the equipped item for each slot. Existing five-slot shop saves automatically gain free Original look, Classic cape and No hat options; purchases, spending and the previously equipped pet stay unchanged. Hairstyles can be combined with hats or shown fully using No hat. Older saves without it retain all progress and receive the default free outfit; their XP supplies their token balance immediately. Import validates item IDs, ownership, equipment slots and the spending total before accepting the backup. Import replaces the collection along with the rest of the save; export first to keep a copy. Everything works locally and offline after the app has been cached, with no account or server. The pre-shop Sky Trail version is preserved on branch `backup/pre-pet-shop-2026-11-07` and tag `pre-pet-shop-2026-11-07`. The first shop version is separately backed up on branch `backup/pre-wings-2026-11-08` and tag `pre-wings-2026-11-08`.
 
@@ -118,10 +118,10 @@ No client routing paths are required; screens use local React state, avoiding Pa
 - `src/game.ts`: source-only curriculum, complexity-based world assignment, deterministic scoring, progression, review and backward-compatible backup migration.
 - `src/difficulty.ts`: transparent spelling-complexity rules and curated irregular-spelling reference scores.
 - `src/shop.ts`: deterministic earned-token balance, item catalog, ownership/equipment and backup validation.
-- `src/Shop.tsx` and `src/companion-scene.ts`: original SVG wardrobe previews and low-poly quest companions.
+- `src/Market.tsx` and `src/companion-scene.ts`: original SVG wardrobe previews and low-poly quest companions.
 - `src/storage.ts`: `ProgressStore` interface and IndexedDB adapter.
 - `src/speech.ts`: `PromptSpeaker`, `SpellingRecognizer`, browser adapter, conservative letter parser.
-- `src/local-recognizer.ts`: optional local Vosk implementation of the recognizer contract.
+- `experiments/local-recognizer.ts`: optional local Vosk implementation of the recognizer contract.
 - `src/Art.tsx`: separate high-resolution 3D realm posters and lightweight SVG crests/treasure artwork.
 - `src/IslandPlayground.tsx` and `src/playground-scene.ts`: a lazy-loaded original Three.js playground, with draggable islands, keyboard-accessible world controls, reduced-motion support and a non-WebGL fallback.
 - `src/QuestScene.tsx` and `src/quest-scene.ts`: thin lazy React wrapper and standalone Sky Trail presentation engine; scoring stays in `game.ts`.
@@ -136,7 +136,7 @@ Before release to a child, verify on actual devices:
 
 | Device/browser | Checks still requiring hands-on verification |
 | --- | --- |
-| Android tablet, current Chrome | Touch in portrait/landscape, voice installation and offline TTS, microphone permissions, native/on-device recognition capability, Vosk memory and letter latency, installation, offline refresh, save persistence |
+| Android tablet, current Chrome | Touch in portrait/landscape, voice installation and offline TTS, microphone permissions, native/on-device recognition capability, installation, offline refresh, save persistence |
 | macOS Chrome/Safari | Installed English voices, Safari recognition availability/permissions, secure microphone context, local model compatibility, offline refresh and persistence |
 | Windows Chrome/Edge | Windows English voice packs, recognition service/network behavior, microphone input, local WASM latency, installation and persistence |
 
@@ -144,10 +144,10 @@ Web Speech recognition is not universally supported (notably Firefox) and can va
 
 ## Assets and licenses
 
-The six current realms are original procedural 3D scenes in `src/playground-scene.ts`. The live hero renders real WebGL geometry; cards use individual 960px posters and non-WebGL quest fallbacks use individual 2400px posters. No enlarged atlas crops are used. Source notes and regeneration instructions are in `public/worlds/ARTWORK.md`. Run `npm run render:worlds` while the dev server is running to regenerate the committed assets using Playwright.
+The six current realms are original procedural 3D scenes in `src/playground-scene.ts`. The chapter opener and quest backgrounds use the local fairy-realms illustration. The interactive atlas renders WebGL geometry. Realm cards use individual 960px posters and non-WebGL quest fallbacks use individual 2400px posters. Source notes and regeneration instructions are in `public/worlds/ARTWORK.md`. Run `npm run render:worlds` while the dev server is running to regenerate the committed assets using Playwright.
 
 Crest, treasure and app icon SVG artwork is original code. No purchased models, franchise art, external fonts, image CDNs or recorded sounds. Fonts are installed system fonts; optional success audio uses Web Audio and defaults off. Motion respects both OS reduced-motion and Settings. The WebGL module is lazy-loaded, rendering is capped at approximately 30 FPS and pauses offscreen/in hidden tabs; reduced-motion mode uses static frames updated only by interaction. Pixel ratio is capped at 2. Context loss or lack of WebGL falls back to original static posters with the same HTML controls. Actual GPU performance on Android tablet hardware remains unverified. The Sky Trail quest scene uses the stricter DPR caps above; its geometry tests cover all six worlds with 25 gaps and a guardian, under 25k triangles.
 
 The earlier ImageGen atlas remains in the repository as design history but is excluded from offline precaching. All active artwork and the 3D code are cached by the PWA; no remote assets or paid APIs are needed.
 
-Third-party runtime packages: React (MIT), Three.js (MIT), idb (ISC), vosk-browser/Vosk (Apache-2.0; see their distributed licenses). Acoustic models have separate licenses: consult the selected model’s official catalog entry. The competition curriculum is supplied by the project; its source URL is preserved in the JSON. The app does not claim ownership of that official source.
+Third-party runtime packages: React (MIT), Three.js (MIT), idb (ISC). The archived Vosk experiment has no installed dependencies and is outside the game build. The competition curriculum is supplied by the project; its source URL is preserved in the JSON. The app does not claim ownership of that official source.

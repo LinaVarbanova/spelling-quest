@@ -28,7 +28,6 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,webp,webmanifest}"],
-        globIgnores: ["**/worlds/fairy-realms.webp"],
         cleanupOutdatedCaches: true,
       },
     }),

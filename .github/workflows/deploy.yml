@@ -23,9 +23,13 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npx playwright install --with-deps chromium
+      - run: npm run test:analytics
       - run: npm run test:e2e
+        env:
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
       - run: npm run build
         env:
+          VITE_COUNTER_URL: ${{ vars.SPELLING_COUNTER_URL }}
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

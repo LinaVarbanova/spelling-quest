@@ -8,7 +8,7 @@ test("Sky Trail mounts with reduced motion without exposing the answer", async (
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Continue your journey" }).click();
   await page.locator(".quest-stage canvas").waitFor();
   await expect(page.locator('[data-scene-phase="ready"]')).toBeVisible({
@@ -35,7 +35,7 @@ test("quest falls back to its original banner when WebGL is unavailable", async 
       },
     });
   });
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Continue your journey" }).click();
   await expect(page.locator(".battle-art .world-artwork")).toBeVisible();
   await expect(page.getByLabel("Your spelling", { exact: true })).toBeEnabled();
@@ -43,7 +43,7 @@ test("quest falls back to its original banner when WebGL is unavailable", async 
 test("context loss releases the quest scene and restores the banner", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Continue your journey" }).click();
   await page.locator(".quest-stage canvas").waitFor();
   await page
@@ -58,7 +58,7 @@ test("context loss releases the quest scene and restores the banner", async ({
 test("a correct spell crosses while Next stays immediately usable", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Continue your journey" }).click();
   const scene = page.locator(".quest-stage");
   await expect(scene).toHaveAttribute("data-scene-phase", "ready");
@@ -79,7 +79,7 @@ test("a miss marks the lantern blue and dims exactly one life", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Continue your journey" }).click();
   await page.getByLabel("Your spelling", { exact: true }).fill("wrong");
   await page.getByRole("button", { name: "Cast spell" }).click();
@@ -96,7 +96,7 @@ test("a full reduced-motion trail opens its gate without waiting for animation",
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Continue your journey" }).click();
   for (let i = 0; i < 10; i++) {
     await page
@@ -118,7 +118,7 @@ test("guardian retry keeps its shield; correct spells crack all segments", async
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Adventurer", exact: true }).click();
   await page.locator("input[type=file]").setInputFiles({
     name: "progress.json",

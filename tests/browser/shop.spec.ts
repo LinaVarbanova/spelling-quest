@@ -4,7 +4,7 @@ test("earned tokens buy and equip pets and robes, persist, export and appear in 
   context,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Adventurer", exact: true }).click();
   await page.locator("input[type=file]").setInputFiles({
     name: "old-progress.json",
@@ -13,7 +13,7 @@ test("earned tokens buy and equip pets and robes, persist, export and appear in 
       JSON.stringify({
         version: 1,
         curriculumVersion: 2,
-        xp: 300,
+        xp: 1800,
         completedQuests: [],
         records: {},
         activeDays: [],
@@ -70,7 +70,7 @@ test("earned tokens buy and equip pets and robes, persist, export and appear in 
   const chunks: Buffer[] = [];
   for await (const chunk of stream!) chunks.push(Buffer.from(chunk));
   const backup = JSON.parse(Buffer.concat(chunks).toString());
-  expect(backup.xp).toBe(300);
+  expect(backup.xp).toBe(1800);
   expect(backup.collection.spent).toBe(13);
   expect(backup.collection.equipped).toMatchObject({
     pet: "pet-fox",
@@ -92,12 +92,12 @@ test("earned tokens buy and equip pets and robes, persist, export and appear in 
     "data-scene-gold",
     "1",
   );
-  await expect(page.locator(".xp")).toContainText("320 XP");
+  await expect(page.locator(".xp")).toContainText("1820 XP");
 });
 test("shop fits touch viewports and unavailable purchases are disabled", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Shop", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Buy Ember Fox · 8 tokens", exact: true }),

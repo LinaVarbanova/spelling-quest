@@ -1,0 +1,1380 @@
+/* Shared night sky and book typography */
+:root {
+  --ink: #100f20;
+  --ui: ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gold: #ffda90;
+  --paper: #fff4db;
+  --line: #cbb6ff30;
+  --muted: #c1bad5;
+  --book: Georgia, "Times New Roman", serif;
+  background: var(--ink);
+  font-family: var(--ui);
+}
+body {
+  min-height: 100vh;
+  background: var(--ink);
+  color: var(--paper);
+}
+header,
+main {
+  max-width: 1392px;
+  padding-inline: clamp(20px, 5vw, 76px);
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: none;
+  border: 0;
+  padding-block: 19px;
+}
+.brand {
+  font: 680 24px var(--ui);
+  letter-spacing: -0.7px;
+  gap: 9px;
+  white-space: nowrap;
+  color: var(--paper);
+}
+.brand small {
+  display: none;
+}
+.brand svg {
+  height: 41px;
+  width: 34px;
+  color: var(--gold);
+  filter: drop-shadow(0 0 9px #ffd89255);
+}
+button,
+.file-button,
+select,
+.audio-controls button {
+  border: 0;
+  border-radius: 11px;
+  background: #302943;
+  box-shadow: none;
+  color: #eee8fa;
+  font-weight: 600;
+}
+button:hover,
+.file-button:hover {
+  background: #46385c;
+}
+button.primary,
+.primary:hover {
+  color: #29192a;
+  background: #ffda90;
+  box-shadow: none;
+  border: 0;
+  border-radius: 100px;
+}
+button.primary:hover {
+  background: #ffe5a0;
+}
+header nav {
+  gap: 4px;
+}
+header nav button,
+header nav button:hover,
+header nav button.selected {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-shadow: none;
+  border: 0;
+  color: #c5bdd7;
+  background: none;
+  padding: 10px 13px;
+  font-size: 14px;
+  min-height: 43px;
+}
+header nav button:hover,
+header nav button.selected {
+  background: transparent;
+  color: var(--gold);
+}
+header .xp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 14px;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  font-size: 13px;
+  border-radius: 30px;
+  white-space: nowrap;
+}
+header .wallet-link {
+  color: var(--gold);
+  margin-left: 3px;
+  background: #57402d66;
+  border: 0;
+  border-radius: 30px;
+  padding: 6px 11px;
+}
+main {
+  padding-bottom: 32px;
+}
+h1,
+h2,
+h3,
+.quest-stage-title h2,
+.round-body h1,
+.word-card h3,
+.reward h1,
+.daily h3 {
+  font-family: var(--ui);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  color: var(--paper);
+}
+.eyebrow,
+.chapter {
+  color: var(--gold);
+  font-size: 11px !important;
+  letter-spacing: 1.6px;
+  font-weight: 700;
+}
+.notice,
+.market-goal {
+  padding: 9px 16px;
+  font-size: 14px;
+  margin: 0 0 14px;
+  border: 0;
+  background: #29223e;
+  box-shadow: none;
+}
+.notice button {
+  min-height: 32px;
+  height: 32px;
+}
+.panel,
+.daily,
+.atlas {
+  background: linear-gradient(125deg, #241e38, #19182c);
+  border: 0;
+  border-radius: 22px;
+  box-shadow: none;
+  margin: 0 0 22px;
+}
+.panel > h1 {
+  font-size: clamp(34px, 4vw, 50px);
+  margin: 10px 0;
+}
+.scenery {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("/worlds/fairy-realms.webp");
+  background-size: 328% 235%;
+  background-repeat: no-repeat;
+  z-index: -1;
+}
+/* Chapter opening */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  min-height: clamp(370px, 33vw, 445px);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero .scenery {
+  left: 31%;
+  background-size: 321% 254%;
+  background-position-y: 4% !important;
+}
+.hero .scenery.southern {
+  background-position-y: 96% !important;
+}
+.hero:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      var(--ink) 31%,
+      #100f20d6 40%,
+      transparent 67%,
+      transparent 93%,
+      var(--ink)
+    ),
+    linear-gradient(
+      0deg,
+      var(--ink),
+      transparent 25%,
+      transparent 84%,
+      var(--ink)
+    );
+}
+.hero .hero-copy {
+  padding: 36px 0 36px 1.5%;
+  max-width: 65%;
+  background: none;
+}
+.hero .eyebrow {
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0 0 20px;
+  font-size: 11px !important;
+}
+.hero .hero-copy h1 {
+  font: 680 clamp(48px, 5.1vw, 73px)/1.05 var(--ui);
+  letter-spacing: -0.048em;
+  color: var(--paper);
+  margin: 0;
+  text-wrap: balance;
+}
+.hero h1 em {
+  color: var(--gold);
+  font: italic 0.95em var(--book);
+  white-space: nowrap;
+}
+.hero .hero-copy > p:not(.eyebrow) {
+  color: #e4daef;
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 18px 0 23px;
+  max-width: 42ch;
+}
+.hero .primary {
+  font-size: 17px;
+  padding: 15px 23px;
+  min-height: 54px;
+}
+.hero .hero-meta {
+  margin-top: 17px;
+  color: #c8bfdc;
+  font-size: 13px;
+}
+.fireflies {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 63% 28%,
+      #fff5b4 1px,
+      #ffbe5677 2px,
+      transparent 8px
+    ),
+    radial-gradient(
+      circle at 87% 68%,
+      #fff5b4 1px,
+      #ffbe5677 2px,
+      transparent 10px
+    ),
+    radial-gradient(
+      circle at 48% 79%,
+      #fff5b4 1px,
+      #ffbe5677 2px,
+      transparent 7px
+    );
+  animation: drift 5s ease-in-out alternate infinite;
+}
+@keyframes drift {
+  to {
+    transform: translate(8px, -15px);
+    opacity: 0.45;
+  }
+}
+.world-section {
+  margin: 30px 0 22px;
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 16px;
+  gap: 8px;
+}
+.section-title h2 {
+  font: 650 28px var(--ui);
+  letter-spacing: -1px;
+  margin: 0;
+}
+.section-title .pill {
+  background: none;
+  border: 0;
+  color: #cec2df;
+  font-size: 14px;
+  padding: 0;
+}
+.world-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 13px;
+}
+.world-grid .world,
+.world-grid .world.active {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.world-grid .world .world-artwork {
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--world) 26%, transparent),
+    transparent
+  );
+}
+.world-grid .world.active .world-artwork,
+.world-grid .world:hover .world-artwork {
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--world) 52%, transparent),
+    transparent
+  );
+}
+.world.active .realm-name,
+.world.active .realm-count {
+  color: var(--gold);
+}
+.world .world-art:focus-visible {
+  border-radius: 16px;
+}
+.world .world-art .realm-render {
+  scale: 1.24;
+  filter: drop-shadow(0 10px 12px #07061177);
+}
+.world .world-art {
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 11px;
+  background: none;
+  padding: 8px 4px 17px;
+  border: none;
+  box-shadow: none;
+  min-height: 100%;
+  width: 100%;
+  color: #fff3dc;
+}
+.world .world-art:after,
+.world .world-art:before {
+  display: none;
+}
+.world .world-art .world-artwork {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: clamp(95px, 9vw, 132px);
+  overflow: visible;
+}
+.world .seal {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 5px;
+}
+.world .seal svg {
+  width: 13px;
+  height: 13px;
+}
+.world .realm-name {
+  font: 650 clamp(14px, 1.22vw, 18px)/1.25 var(--ui);
+  letter-spacing: -0.04em;
+}
+.realm-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #c9c1db;
+  margin-top: auto;
+}
+.atlas {
+  margin: 24px 0 0;
+  display: grid;
+  grid-template-columns: 40% 60%;
+  overflow: hidden;
+  scroll-margin-top: 12px;
+}
+.atlas .hero-playground {
+  min-height: 0;
+  background: radial-gradient(ellipse at center, #423161, transparent 71%);
+  border: none;
+}
+.atlas .island-playground {
+  min-height: 0;
+  padding: 20px;
+}
+.atlas .playground-canvas {
+  height: 245px;
+}
+.atlas .quest-path {
+  background: none;
+  border: 0;
+  margin: 0;
+  align-self: center;
+  min-width: 0;
+  padding: 28px;
+}
+.atlas .quest-path h2 {
+  font: 650 34px var(--ui);
+  margin: 12px 0;
+}
+.atlas .node button {
+  width: 58px;
+  height: 58px;
+  min-height: 58px;
+  box-shadow: none;
+  border: 0;
+  background: #513b50;
+  color: var(--gold);
+}
+.atlas .node button:disabled {
+  background: #29253d;
+
+  color: #d0c8e3;
+}
+.atlas .node button.done {
+  background: #275045;
+  color: #b5ffe5;
+}
+.atlas .node span {
+  font-size: 12px;
+}
+.daily {
+  padding: 20px 28px;
+}
+.daily h3 {
+  font-size: 28px;
+}
+/* Spelling desk */
+.play.panel {
+  overflow: hidden;
+  padding: 0;
+}
+.play .quest-stage-shell {
+  background: #17152d;
+}
+.quest-stage-shell .scenery {
+  filter: blur(2px);
+  opacity: 0.44;
+  background-size: 400% 221%;
+}
+.quest-stage-shell .scenery:after,
+.reward .scenery:after,
+.profile-look .scenery:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#15132bee, transparent 58%, #18132aee);
+}
+.quest-stage-title h2 {
+  font-size: 34px;
+}
+.quest-stage-title > p:not(.eyebrow) {
+  color: #fcf4ff;
+}
+.quest-stage-title .active-companion {
+  margin-top: 6px;
+}
+.play .round-body,
+.play .quest-top {
+  background: #201c33;
+}
+.play .round-body .eyebrow,
+.quest-stage-title .eyebrow {
+  color: var(--gold);
+}
+.play .round-body h1 {
+  margin: 8px 0;
+  font-family: var(--ui);
+  font-weight: normal;
+}
+.play .round-body > p {
+  margin: 8px 0 15px;
+}
+.mode-tabs {
+  background: #141228;
+  border-radius: 13px;
+  margin: 14px 0;
+}
+.mode-tabs button.selected {
+  background: #44385f;
+  color: #ffedc7;
+}
+.audio-controls {
+  margin: 15px 0;
+  gap: 8px;
+}
+.audio-controls button {
+  padding: 10px 14px;
+  font-size: 14px;
+  box-shadow: none;
+  background: #362f4d;
+}
+.audio-controls button.listen {
+  color: #d5fff3;
+  background: #254748;
+
+  box-shadow: none;
+}
+.audio-controls svg,
+.word-card svg {
+  vertical-align: middle;
+  margin-right: 5px;
+}
+#spelling,
+.vault-tools input,
+.vault-tools select,
+.settings select {
+  background: #302c46;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+#spelling {
+  font: normal 24px var(--book);
+  letter-spacing: 1px;
+  padding: 14px 16px;
+  color: #fff5da;
+  margin: 8px 0 14px;
+}
+#spelling::placeholder {
+  font:
+    16px "Trebuchet MS",
+    sans-serif;
+  letter-spacing: 0;
+  color: #bcb4cd;
+}
+.play form .primary {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px;
+}
+.play .feedback {
+  padding: 16px;
+}
+.play .feedback strong {
+  font: 650 32px var(--ui);
+}
+.play progress::-webkit-progress-value,
+.score-meter::-webkit-progress-value {
+  background: var(--gold);
+}
+.panel.reward,
+.profile-look {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+}
+.reward .scenery {
+  opacity: 0.34;
+}
+.reward .scenery:after {
+  background: radial-gradient(ellipse, #19142dfa, #17142e77);
+}
+.reward h1 {
+  font-family: var(--ui);
+  margin: 14px 0;
+}
+.reward .score-meter {
+  max-width: 320px;
+  margin: auto;
+  display: block;
+}
+.reward button {
+  margin: 6px;
+}
+/* Reference pages */
+.panel:is(.settings, :has(.vault-grid), :has(.profile-look)) {
+  background: none;
+  border: 0;
+  padding: 20px 0;
+}
+.vault-grid .empty-vault:not(:only-child) {
+  display: none;
+}
+.empty-vault {
+  grid-column: 1/-1;
+}
+.vault-tools {
+  gap: 9px;
+}
+.vault-tools input,
+.vault-tools select,
+.vault-tools button {
+  font-size: 14px;
+  min-height: 48px;
+}
+.vault-tools button:first-of-type,
+.word-card button:last-child {
+  background: #463657;
+  color: #ffe1a6;
+}
+.word-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: #1b192d;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: none;
+  padding: 22px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.word-card .chapter {
+  font-size: 11px !important;
+  color: #c9bddc;
+}
+.word-card h3 {
+  font: 650 32px var(--ui);
+  margin: 12px 0 0;
+  color: var(--gold);
+}
+.word-card p:not(.difficulty-tag, .small) {
+  font-size: 16px;
+  line-height: 1.45;
+  color: #e4ddee;
+}
+.word-card .example {
+  min-height: 0;
+  font: italic 16px var(--book);
+  padding-bottom: 10px;
+}
+.word-card details {
+  font-size: 13px;
+  color: #c8bfdc;
+  margin: 5px 0;
+}
+.word-card summary {
+  cursor: pointer;
+}
+.word-card progress {
+  margin-top: auto;
+}
+.word-card .small {
+  font-size: 12px !important;
+  margin-bottom: 12px;
+}
+.word-card > div {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.word-card button {
+  flex: 1;
+  font-size: 14px;
+}
+progress::-webkit-progress-bar {
+  background: #403852;
+}
+progress::-webkit-progress-value {
+  background: var(--gold);
+}
+.profile-look {
+  background: #211b37;
+  padding: 20px 5%;
+
+  margin: 24px 0;
+}
+.profile-look .scenery {
+  left: 44%;
+  background-size: 317% 365%;
+}
+.profile-look .scenery:after {
+  background: linear-gradient(90deg, #211b37, transparent 70%);
+}
+.profile-look h2 {
+  margin: 0;
+}
+.profile-look p {
+  color: #e4d9f3;
+}
+.stats > div,
+.relics > div {
+  background: #1c192e;
+  border: 0;
+  box-shadow: none;
+  color: #d6cce6;
+  font-size: 14px;
+}
+.stats strong {
+  color: var(--gold);
+  font: 700 34px var(--ui);
+}
+.stats + .notice,
+.stats:last-of-type {
+  margin-top: 20px;
+}
+.stats:has(> div:nth-child(2):last-child) {
+  grid-template-columns: repeat(2, 1fr);
+}
+.relics .world-artwork {
+  height: 82px;
+  margin-bottom: 10px;
+}
+.relics > div {
+  opacity: 0.83;
+}
+.relics > div:not(.collected) .realm-render {
+  filter: grayscale(0.85) brightness(0.75);
+  animation: none;
+}
+.relics strong {
+  font: normal 18px var(--book);
+  color: var(--paper);
+}
+.relics small {
+  font-size: 12px;
+  color: #d8cde6;
+}
+.settings {
+  max-width: 780px;
+  margin: auto;
+}
+.settings h2 {
+  font-size: 25px;
+  border: 0;
+  padding-bottom: 12px;
+  margin: 26px 0 12px;
+}
+.settings h2 svg {
+  color: var(--gold);
+  margin-right: 8px;
+}
+.settings label:not(.consent) {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  align-items: center;
+  gap: 16px;
+  font-size: 16px;
+  padding: 8px 0;
+  margin: 6px 0;
+}
+.settings select,
+.settings input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.settings input {
+  accent-color: var(--gold);
+}
+.settings .consent {
+  background: #1c192e;
+  border-radius: 12px;
+  padding: 14px;
+}
+.settings p:not(.eyebrow) {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.settings button {
+  background: #433354;
+  color: var(--gold);
+}
+@media (min-width: 1000px) and (orientation: landscape) {
+  .play > .quest-stage-shell {
+    height: 100%;
+    min-height: 540px;
+    max-height: calc(100dvh - 28px);
+    top: 0;
+  }
+  .play:has(.quest-stage-shell) > .round-body {
+    padding: 24px 30px;
+  }
+  .play:has(.quest-stage-shell) .round-body h1 {
+    font-size: clamp(28px, 2.7vw, 39px);
+  }
+}
+@media (max-width: 1150px) {
+  header,
+  main {
+    padding-inline: 3vw;
+  }
+  header nav button,
+  header nav button.selected {
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .world-grid {
+    gap: 8px;
+  }
+  .world .realm-name {
+    font-size: 15px;
+  }
+  .atlas .node span {
+    font-size: 11px;
+  }
+}
+@media (max-width: 995px) {
+  header,
+  header:has(+ main .shop) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    padding-block: 12px;
+  }
+  header nav,
+  header:has(+ main .shop) nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    width: 100%;
+    gap: 3px;
+  }
+  header nav button,
+  header nav button.selected,
+  header:has(+ main .shop) nav button {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 3px;
+  }
+  .world-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .world .realm-name {
+    font-size: 19px;
+  }
+  .atlas {
+    grid-template-columns: 100%;
+  }
+  .atlas .quest-path {
+    grid-row: 1;
+  }
+  .hero .hero-copy {
+    max-width: 81%;
+  }
+  .hero .hero-copy h1 {
+    font-size: 5.7vw;
+  }
+  .hero .hero-copy > p:not(.eyebrow) {
+    max-width: 35ch;
+  }
+  .hero .scenery {
+    left: 30%;
+  }
+  .hero .hero-meta {
+    display: flex;
+  }
+  .quest-stage-shell .quest-stage {
+    height: 265px;
+  }
+  .quest-stage-title > p:not(.active-companion, .eyebrow) {
+    display: none;
+  }
+  .quest-stage-title h2 {
+    font-size: 24px;
+  }
+  .quest-stage-caption {
+    display: none;
+  }
+  .play .round-body {
+    padding: 20px;
+  }
+  .quest-stage-title .active-companion {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  .vault-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 660px) {
+  header,
+  main {
+    padding-inline: 14px;
+  }
+  header nav button,
+  header nav button:hover,
+  header nav button.selected,
+  header:has(+ main .shop) nav button {
+    flex-direction: column;
+    font-size: 11px;
+    gap: 3px;
+    white-space: nowrap;
+    min-height: 46px;
+    padding: 5px 0;
+  }
+  header .xp {
+    font-size: 12px;
+    padding: 2px 3px 2px 9px;
+    gap: 3px;
+  }
+  header .xp span {
+    display: none;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 6px;
+  }
+  .brand svg {
+    height: 32px;
+    width: 27px;
+  }
+  .hero {
+    min-height: 425px;
+    align-items: flex-end;
+    text-align: left;
+    border-radius: 0;
+  }
+  .hero .scenery {
+    inset: 0 0 auto;
+    mask-image: linear-gradient(
+      0deg,
+      transparent,
+      black 35%,
+      black 80%,
+      transparent
+    );
+    height: 65%;
+    background-size: 318% 212%;
+  }
+  .hero:after {
+    background: linear-gradient(
+      0deg,
+      #100f20 0%,
+      #100f20 33%,
+      #100f20dd 50%,
+      transparent 80%
+    );
+  }
+  .hero .hero-copy {
+    padding: 20px 10px 12px;
+    max-width: 100%;
+    width: 100%;
+  }
+  .hero .hero-copy h1 {
+    font-size: clamp(29px, 9vw, 48px);
+  }
+  .hero .eyebrow {
+    margin-bottom: 10px;
+    font-size: 10px !important;
+    letter-spacing: 1px;
+    text-shadow: 0 1px 5px #000;
+  }
+  .hero .hero-copy > p:not(.eyebrow) {
+    font-size: 14px;
+    line-height: 1.4;
+    margin: 11px 0 15px;
+  }
+  .hero .primary {
+    font-size: 16px;
+    min-height: 47px;
+    padding: 12px 16px;
+    width: 100%;
+  }
+  .hero .hero-meta {
+    margin-top: 14px;
+    font-size: 12px;
+    justify-content: center;
+  }
+  .section-title {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .section-title h2 {
+    font-size: 23px;
+  }
+  .section-title .pill {
+    font-size: 11px;
+    white-space: normal;
+    text-align: right;
+  }
+  .world-section {
+    margin-top: 22px;
+  }
+  .world .world-art {
+    padding: 13px 3px 10px;
+    gap: 3px;
+  }
+  .world .realm-name {
+    font-size: 15px;
+    min-height: 34px;
+    display: grid;
+    place-items: center;
+  }
+  .world .world-art .world-artwork {
+    height: 75px;
+  }
+  .realm-count {
+    font-size: 11px;
+  }
+  .atlas .quest-path,
+  .atlas .island-playground {
+    padding: 16px;
+  }
+  .atlas .quest-path h2 {
+    font-size: 29px;
+  }
+  .atlas .quest-path p {
+    font-size: 14px;
+  }
+  .atlas .nodes {
+    gap: 12px;
+  }
+  .atlas .node span {
+    font-size: 11px;
+  }
+  .atlas .playground-canvas {
+    height: 210px;
+  }
+  .play.panel {
+    border-radius: 16px;
+  }
+  .quest-stage-shell .quest-stage {
+    height: clamp(175px, 25vh, 220px);
+  }
+  .quest-stage-title {
+    left: 14px;
+    right: 14px;
+    top: 10px;
+  }
+  .quest-stage-title .eyebrow {
+    display: none;
+  }
+  .quest-stage-title .active-companion {
+    font-size: 11px;
+    padding: 4px 7px;
+    margin-top: 3px;
+    top: auto;
+    bottom: calc(-1 * clamp(175px, 25vh, 220px) + 52px);
+  }
+  .play .quest-top {
+    padding: 10px 15px;
+    font-size: 11px;
+  }
+  .play .round-body {
+    padding: 14px;
+  }
+  .play .round-body h1 {
+    font-size: 25px;
+    line-height: 1.1;
+  }
+  .play .round-body > p {
+    margin: 3px 0 9px;
+  }
+  .play .round-body .eyebrow {
+    font-size: 10px !important;
+  }
+  .play .mode-tabs {
+    margin: 10px 0;
+    padding: 3px;
+    display: flex;
+  }
+  .mode-tabs button {
+    font-size: 12px;
+    padding: 7px 3px;
+    min-height: 40px;
+    flex: 1;
+  }
+  .play .audio-controls {
+    margin: 10px 0;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .play .audio-controls button {
+    font-size: 12px;
+    padding: 6px;
+    min-height: 43px;
+    flex: auto;
+  }
+  .play .audio-controls .listen svg {
+    width: 15px;
+    margin-right: 1px;
+  }
+  #spelling {
+    font-size: 20px;
+    padding: 11px 13px;
+    margin: 5px 0 10px;
+    min-height: 46px;
+  }
+  .play form .primary {
+    min-height: 44px;
+  }
+  .play form label {
+    font-size: 13px;
+  }
+  .play .round-body .small {
+    margin-top: 12px;
+  }
+  .vault-grid {
+    grid-template-columns: 100%;
+  }
+  .vault-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin: 14px 0;
+  }
+  .vault-tools input {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  .vault-tools select,
+  .vault-tools button {
+    font-size: 13px;
+    width: 100%;
+    padding: 7px;
+  }
+  .profile-look {
+    padding: 12px;
+    text-align: center;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .profile-look .scenery {
+    inset: 0;
+    background-size: 318% 218%;
+  }
+  .profile-look .scenery:after {
+    background: linear-gradient(transparent, #201932 77%);
+  }
+  .profile-look svg {
+    width: 148px;
+  }
+  .stats,
+  .relics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .stats > div {
+    padding: 14px;
+  }
+  .settings label:not(.consent) {
+    grid-template-columns: 100%;
+    gap: 8px;
+  }
+  .reward .scenery {
+    background-size: 420% 217%;
+  }
+  .daily {
+    padding: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fireflies {
+    animation: none;
+  }
+}
+.reduced-motion .fireflies {
+  animation: none;
+}
+
+.reward .haul {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 18px auto;
+}
+.haul span {
+  padding: 10px 18px;
+  font-weight: bold;
+  font-size: 18px;
+  color: var(--gold);
+  background: #201933bd;
+  border: 0;
+  border-radius: 12px;
+}
+.reward .next-token {
+  color: #ffe0a2;
+}
+.reward .eyebrow {
+  color: var(--gold);
+}
+.reward.panel {
+  margin-inline: auto;
+}
+.atlas .quest-path.panel {
+  box-shadow: none;
+}
+.atlas .realm-picker button.active {
+  background: #ffdf9a;
+  box-shadow: none;
+
+  color: #291d38;
+}
+.atlas .selected-realm {
+  font-size: 16px;
+}
+.atlas .playground-toolbar,
+.atlas .selected-realm span {
+  font-size: 12px;
+  color: #ddd4ef;
+}
+@media (max-width: 660px) {
+  .hero .hero-copy {
+    align-self: flex-end;
+  }
+  .hero .hero-meta {
+    display: flex;
+  }
+  .hero .hero-copy h1 {
+    font-size: clamp(28px, 9vw, 47px);
+  }
+  .hero .hero-copy .eyebrow {
+    color: #ffe3a2;
+  }
+  .fireflies {
+    bottom: 48%;
+  }
+  .hero .hero-copy > p:not(.eyebrow) {
+    color: #fff3db;
+  }
+  .hero:after {
+    background: linear-gradient(
+      0deg,
+      #100f20 5%,
+      #100f20fa 34%,
+      #100f20d6 54%,
+      transparent 84%
+    );
+  }
+}
+
+main
+  :is(
+    .mode-tabs,
+    .microphone,
+    .feedback,
+    .difficulty-tag,
+    .achievements span,
+    .quest-stage-caption,
+    .active-companion,
+    .realm-picker button,
+    .playground-toolbar button,
+    .quest-stage-shell,
+    .relics .collected
+  ) {
+  border: 0;
+  box-shadow: none;
+}
+main .mode-tabs button.selected,
+main .playground-toolbar button,
+main .realm-picker button,
+main .daily button {
+  box-shadow: none;
+}
+main .play .quest-top {
+  border: 0;
+}
+main .play .round-body h1,
+.daily h3,
+main .quest-stage-title h2 {
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+main .play .feedback.good {
+  background: #1b413e;
+}
+main .play .feedback.retry {
+  background: #303652;
+}
+main .play .audio-controls .listen {
+  background: #30605c;
+}
+main .play .round-body,
+main .play .quest-top {
+  background: #1b192d;
+}
+main .mode-tabs button.selected {
+  background: #493f68;
+}
+main .vault-tools input,
+main .vault-tools select,
+main .settings select {
+  background: #242139;
+}
+main :is(input, select, button):focus-visible,
+header :is(a, button):focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+main .word-card h3 {
+  letter-spacing: -0.025em;
+}
+main .stats strong {
+  letter-spacing: -0.045em;
+}
+main .relics > div {
+  background: transparent;
+}
+main .relics strong {
+  font: 650 16px var(--ui);
+}
+main .haul span {
+  border: 0;
+}
+main .shop-card.trying,
+main .shop-card:focus-within {
+  background: linear-gradient(155deg, #493958, #28213a);
+}
+main .shop-card.is-equipped {
+  background: linear-gradient(155deg, #294342, #1b2032);
+}
+main .shop-tabs button:not([aria-pressed="true"]) {
+  background: transparent;
+}
+main .shop-tabs button:hover {
+  color: #fff1b7;
+  background: #372e48;
+}
+@media (max-width: 660px) {
+  .hero {
+    border-radius: 0;
+    margin-inline: -14px;
+  }
+  .hero .hero-copy {
+    padding-inline: 23px;
+  }
+  .world .realm-name {
+    font-size: clamp(12px, 3.55vw, 15px);
+  }
+  .world .world-art .realm-render {
+    scale: 1.14;
+  }
+  .world .world-art {
+    gap: 7px;
+  }
+  .section-title h2 {
+    font-size: 20px;
+  }
+}
+
+header nav button.selected {
+  position: relative;
+}
+header nav button.selected:after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.world .world-art[aria-pressed="true"] .realm-name {
+  font-weight: 760;
+}
+.world .world-art[aria-pressed="true"] .realm-render {
+  scale: 1.35;
+}
+@media (max-width: 660px) {
+  .world .world-art[aria-pressed="true"] .realm-render {
+    scale: 1.23;
+  }
+}

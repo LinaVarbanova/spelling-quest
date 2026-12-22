@@ -32,7 +32,7 @@ describe("expanded wardrobe migration", () => {
     const p = parseBackup(
       JSON.stringify({
         ...freshProgress(),
-        xp: 500,
+        xp: 2600,
         collection: oldCollection(),
       }),
     );
@@ -49,7 +49,7 @@ describe("expanded wardrobe migration", () => {
     let p = parseBackup(
       JSON.stringify({
         ...freshProgress(),
-        xp: 500,
+        xp: 2600,
         collection: oldCollection(),
       }),
     );

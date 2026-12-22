@@ -4,7 +4,7 @@ import {
   type Candidate,
   type RecognitionStatus,
   type SpellingRecognizer,
-} from "./speech";
+} from "../src/speech";
 /** Optional Apache-2.0 Vosk engine. Models are selected explicitly from local disk, never downloaded automatically. */
 export class LocalVoskRecognizer implements SpellingRecognizer {
   status: RecognitionStatus = "idle";
